@@ -24,6 +24,7 @@ export default function BioHeader({
   projectsCount = 7,
   onMatrix,
   onChooseStyle,
+  onUniverse,
 }) {
   return (
     <header className="bio-header stage-item" id="top">
@@ -42,6 +43,9 @@ export default function BioHeader({
           </a>
           <button type="button" className="matrix-link" onClick={onMatrix} data-frag="chip">
             <span>↶</span> One
+          </button>
+          <button type="button" className="universe-link" onClick={onUniverse} data-frag="chip">
+            <span>●</span> Universe
           </button>
         </div>
       </div>
