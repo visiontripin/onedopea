@@ -18,7 +18,7 @@ function PostMedia({ post }) {
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
-export default function Feed({ onMatrix, onChooseStyle, posts = demoPosts }) {
+export default function Feed({ onMatrix, onChooseStyle, onUniverse, posts = demoPosts }) {
   const [count, setCount] = useState(4);
   const sentinel = useRef(null);
   const projectsCount = posts.filter((post) => post.featuredProject).length || 7;
@@ -60,6 +60,7 @@ export default function Feed({ onMatrix, onChooseStyle, posts = demoPosts }) {
         projectsCount={projectsCount}
         onMatrix={onMatrix}
         onChooseStyle={onChooseStyle}
+        onUniverse={onUniverse}
       />
       <section className="feed-column" aria-label="Лента публикаций">
         {posts.slice(0, count).map((post) => (

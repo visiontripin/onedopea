@@ -41,6 +41,7 @@ export function mountCapsulesEngine({
     matrixCanvas,
     pageOneEl,
     pageDopeEl,
+    pageUniverseEl,
     onThemeChange,
     onStageChange,
     onPillsHiddenChange,
@@ -117,10 +118,9 @@ export function mountCapsulesEngine({
 
     function showPageStage(which) {
         if (destroyed) return;
-        const showOne = which === 'red';
-        const showDope = which === 'blue';
-        if (showDope && pageDopeEl) pageDopeEl.scrollTop = 0;
-        onStageChange(showOne ? 'red' : showDope ? 'blue' : 'default');
+        if (which === 'blue' && pageDopeEl) pageDopeEl.scrollTop = 0;
+        if (which === 'black' && pageUniverseEl) pageUniverseEl.scrollTop = 0;
+        onStageChange(which === 'red' || which === 'blue' || which === 'black' ? which : 'default');
     }
 
     function applyWorldTheme(themeName, opts) {
@@ -134,7 +134,7 @@ export function mountCapsulesEngine({
 
         onThemeChange(themeName);
 
-        if (themeName === 'red' || themeName === 'blue') {
+        if (themeName === 'red' || themeName === 'blue' || themeName === 'black') {
             if (!deferPageReveal) {
                 pageRevealTimer = setTimeout(function () {
                     showPageStage(themeName);
@@ -152,6 +152,7 @@ export function mountCapsulesEngine({
             backToPills: () => applyWorldTheme('default'),
             switchToRed: () => applyWorldTheme('red'),
             switchToBlue: () => applyWorldTheme('blue'),
+            switchToBlack: () => applyWorldTheme('black'),
             bindIframeWindow: () => {},
             destroy: () => {
                 destroyed = true;
@@ -332,17 +333,19 @@ export function mountCapsulesEngine({
                 scene.add(group);
 
                 // Насыщенный глянцевый полупрозрачный желатин (без transmission, чтобы чётко видеть внутренние гранулы)
+                const shellBaseOpacity = options.shellOpacity != null ? options.shellOpacity : 0.58;
                 const shellMat = new THREE.MeshPhysicalMaterial({
                     color: options.shellColor,
                     emissive: options.emissiveColor,
                     emissiveIntensity: 0.24,
-                    roughness: 0.07,
+                    roughness: options.shellRoughness != null ? options.shellRoughness : 0.07,
                     metalness: 0.02,
                     clearcoat: 1.0,
                     clearcoatRoughness: 0.04,
-                    reflectivity: 1.0,
+                    reflectivity: options.shellReflectivity != null ? options.shellReflectivity : 1.0,
+                    envMapIntensity: options.shellEnvIntensity != null ? options.shellEnvIntensity : 1.0,
                     transparent: true,
-                    opacity: 0.58,
+                    opacity: shellBaseOpacity,
                     depthWrite: false,
                     side: THREE.FrontSide
                 });
@@ -385,7 +388,7 @@ export function mountCapsulesEngine({
                 const fragMat = new THREE.MeshStandardMaterial({
                     color: 0xffffff,
                     emissive: options.innerEmissive,
-                    emissiveIntensity: 0.35,
+                    emissiveIntensity: options.fragEmissiveIntensity != null ? options.fragEmissiveIntensity : 0.35,
                     roughness: 0.3,
                     metalness: 0.06
                 });
@@ -528,6 +531,7 @@ export function mountCapsulesEngine({
                     leftHalf,
                     rightHalf,
                     shellMat,
+                    shellBaseOpacity,
                     innerWallMat,
                     seamDotMat,
                     hitMesh,
@@ -603,6 +607,31 @@ export function mountCapsulesEngine({
                 shadowOuter: 'rgba(0, 40, 220, 0.04)'
             });
 
+            // Чёрная капсула с кислотным содержимым (при высыпании -> тёмная вселенная ONEDOPEA Digital Universe)
+            const blackPill = buildGelCapsule({
+                id: 'black',
+                baseX: 0,
+                baseY: 0.08,
+                baseZ: 0,
+                shellColor: 0x030305,
+                shellOpacity: 0.82,
+                shellRoughness: 0.06,
+                shellReflectivity: 0.5,
+                shellEnvIntensity: 0.4,
+                emissiveColor: 0x000000,
+                innerWallColor: 0x0a0c10,
+                innerColor: 0xc4ff38,
+                innerEmissive: 0x84cc16,
+                fragEmissiveIntensity: 1.4,
+                themeGrainColor: 0xc4ff38,
+                themeGrainEmissive: 0x65a30d,
+                shadowCore: 'rgba(12, 14, 20, 0.32)',
+                shadowMid: 'rgba(10, 12, 18, 0.15)',
+                shadowOuter: 'rgba(8, 10, 16, 0.04)'
+            });
+
+            const allPills = [redPill, bluePill, blackPill];
+
             // Несинхронизированные гармоники для хаотичного вращения по всем осям и дрейфа на 5–30 пикселей
             const motionProfiles = {
                 red: {
@@ -620,11 +649,25 @@ export function mountCapsulesEngine({
                     driftX: { f1: 0.83, f2: 1.41, ampPx: 24, phase: 1.9 },
                     driftY: { f1: 0.67, f2: 1.37, ampPx: 20, phase: 0.6 },
                     driftZ: { f1: 0.77, f2: 1.21, ampPx: 16, phase: 3.1 }
+                },
+                black: {
+                    rotX: { baseSpeed: 0.30, f1: 0.71, a1: 0.52, f2: 1.31, a2: 0.27, f3: 2.03, a3: 0.15, phase: 4.2 },
+                    rotY: { baseSpeed: -0.36, f1: 0.63, a1: 0.60, f2: 1.23, a2: 0.29, f3: 1.79, a3: 0.17, phase: 2.6 },
+                    rotZ: { baseSpeed: 0.24, f1: 0.57, a1: 0.46, f2: 1.41, a2: 0.25, f3: 2.17, a3: 0.13, phase: 1.1 },
+                    driftX: { f1: 0.73, f2: 1.33, ampPx: 20, phase: 3.4 },
+                    driftY: { f1: 0.91, f2: 1.47, ampPx: 24, phase: 2.2 },
+                    driftZ: { f1: 0.69, f2: 1.17, ampPx: 15, phase: 0.9 }
                 }
             };
 
             const redAngles = { x: 0.2, y: 0.4, z: -0.15 };
             const blueAngles = { x: -0.25, y: -0.35, z: 0.18 };
+            const blackAngles = { x: 0.32, y: -0.52, z: 0.1 };
+            const pillAngles = { red: redAngles, blue: blueAngles, black: blackAngles };
+
+            function otherPillsOf(pillObj) {
+                return allPills.filter(function (p) { return p !== pillObj; });
+            }
 
             // Вспомогательные переиспользуемые векторы и матрицы
             const _invQuat = new THREE.Quaternion();
@@ -703,22 +746,31 @@ export function mountCapsulesEngine({
                 return -visibleHeight * 0.5 - 0.9;
             }
 
-            // Адаптивное базовое расположение капсул для мобильных и десктопов
+            // Адаптивное базовое расположение трёх капсул для мобильных и десктопов
             function updateResponsiveBasePositions() {
                 const isNarrow = window.innerWidth < 680;
                 if (isNarrow) {
+                    // На узких экранах — вертикальная стопка: красная, чёрная, синяя
                     redPill.baseX = 0;
-                    redPill.baseY = 0.88;
+                    redPill.baseY = 1.66;
+                    blackPill.baseX = 0;
+                    blackPill.baseY = 0;
                     bluePill.baseX = 0;
-                    bluePill.baseY = -0.78;
-                    camera.position.z = 9.4;
+                    bluePill.baseY = -1.66;
+                    camera.position.z = 10.4;
                 } else {
-                    redPill.baseX = -1.72;
+                    // На широких — три в ряд; камера отъезжает, чтобы все три помещались по ширине
+                    redPill.baseX = -2.6;
                     redPill.baseY = 0.08;
-                    bluePill.baseX = 1.72;
+                    blackPill.baseX = 0;
+                    blackPill.baseY = 0.08;
+                    bluePill.baseX = 2.6;
                     bluePill.baseY = 0.08;
-                    camera.position.z = 7.6;
+                    const aspect = Math.max(0.4, window.innerWidth / Math.max(window.innerHeight, 1));
+                    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5);
+                    camera.position.z = Math.max(7.9, 8.05 / (2 * tanHalfFov * aspect));
                 }
+                camera.lookAt(0, 0, 0);
             }
             updateResponsiveBasePositions();
 
@@ -811,12 +863,19 @@ export function mountCapsulesEngine({
 
             // Съём реальной раскладки страницы: каждый элемент с data-frag становится слотом
             function computePageSlots(which) {
-                const pageEl = which === 'red' ? pageOneEl : pageDopeEl;
-                const isRed = which === 'red';
+                const pageEl = which === 'red' ? pageOneEl : which === 'black' ? pageUniverseEl : pageDopeEl;
+                // Запасные цвета слотов, если реальный стиль элемента прозрачный
+                const pal = which === 'red'
+                    ? { panel: { r: 0.04, g: 0.14, b: 0.08, a: 1 }, chip: { r: 0.29, g: 0.86, b: 0.5, a: 1 }, dot: { r: 0.49, g: 0.98, b: 0.64, a: 1 }, line: { r: 0.62, g: 0.95, b: 0.72, a: 1 } }
+                    : which === 'black'
+                        ? { panel: { r: 0.067, g: 0.075, b: 0.094, a: 1 }, chip: { r: 0.77, g: 1, b: 0.22, a: 1 }, dot: { r: 0.65, g: 0.54, b: 1, a: 1 }, line: { r: 0.95, g: 0.95, b: 0.94, a: 1 } }
+                        : { panel: { r: 1, g: 1, b: 1, a: 1 }, chip: { r: 0.55, g: 0.6, b: 0.95, a: 1 }, dot: { r: 0.49, g: 0.6, b: 0.92, a: 1 }, line: { r: 0.4, g: 0.46, b: 0.6, a: 1 } };
                 const slots = [];
 
+                if (!pageEl) return fallbackPageSlots(which, false).concat(fallbackPageSlots(which, true));
+
                 pageEl.classList.add('is-measuring');
-                if (which === 'blue') pageEl.scrollTop = 0;
+                if (which === 'blue' || which === 'black') pageEl.scrollTop = 0;
 
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
@@ -841,9 +900,7 @@ export function mountCapsulesEngine({
                     };
 
                     if (kind === 'panel') {
-                        const col = (bg && bg.a > 0.15)
-                            ? bg
-                            : (isRed ? { r: 0.04, g: 0.14, b: 0.08, a: 1 } : { r: 1, g: 1, b: 1, a: 1 });
+                        const col = (bg && bg.a > 0.15) ? bg : pal.panel;
                         // Крупные панели режем на плитки, чтобы карточка собиралась из кусков
                         const cols = THREE.MathUtils.clamp(Math.round(rect.width / 240), 1, 3);
                         const rows = THREE.MathUtils.clamp(Math.round(rect.height / 190), 1, 3);
@@ -861,26 +918,20 @@ export function mountCapsulesEngine({
                     } else if (kind === 'chip') {
                         const col = (bg && bg.a > 0.2)
                             ? bg
-                            : (fg && fg.a > 0.2)
-                                ? fg
-                                : (isRed ? { r: 0.29, g: 0.86, b: 0.5, a: 1 } : { r: 0.55, g: 0.6, b: 0.95, a: 1 });
+                            : (fg && fg.a > 0.2) ? fg : pal.chip;
                         slots.push(makePxSlot('chip',
                             rect.left, rect.top + rect.height * 0.08,
                             rect.width, rect.height * 0.84, col, FRAG_Z_PLANE));
                     } else if (kind === 'dot') {
                         const size = Math.min(rect.width, rect.height);
-                        const col = (bg && bg.a > 0.15)
-                            ? bg
-                            : (isRed ? { r: 0.49, g: 0.98, b: 0.64, a: 1 } : { r: 0.49, g: 0.6, b: 0.92, a: 1 });
+                        const col = (bg && bg.a > 0.15) ? bg : pal.dot;
                         slots.push(makePxSlot('dot',
                             rect.left + (rect.width - size) / 2,
                             rect.top + (rect.height - size) / 2,
                             size, size, col, FRAG_Z_PLANE + 0.04));
                     } else {
                         // Строки текста: делим высоту блока на строчки и кладём «плашки строк»
-                        const col = (fg && fg.a > 0.2)
-                            ? fg
-                            : (isRed ? { r: 0.62, g: 0.95, b: 0.72, a: 1 } : { r: 0.4, g: 0.46, b: 0.6, a: 1 });
+                        const col = (fg && fg.a > 0.2) ? fg : pal.line;
                         const lhCss = parseFloat(cs.lineHeight);
                         const fsCss = parseFloat(cs.fontSize) || 13;
                         const lineH = isFinite(lhCss) && lhCss > 2 ? lhCss : fsCss * 1.5;
@@ -915,19 +966,21 @@ export function mountCapsulesEngine({
 
             // Запасной макет, если разметку страницы измерить не удалось
             function fallbackPageSlots(which, isDot) {
-                const isRed = which === 'red';
+                const pal = which === 'red'
+                    ? { panel: { r: 0.04, g: 0.14, b: 0.08, a: 1 }, dot: { r: 0.49, g: 0.98, b: 0.64, a: 1 }, line: { r: 0.62, g: 0.95, b: 0.72, a: 1 } }
+                    : which === 'black'
+                        ? { panel: { r: 0.067, g: 0.075, b: 0.094, a: 1 }, dot: { r: 0.65, g: 0.54, b: 1, a: 1 }, line: { r: 0.95, g: 0.95, b: 0.94, a: 1 } }
+                        : { panel: { r: 1, g: 1, b: 1, a: 1 }, dot: { r: 0.49, g: 0.6, b: 0.92, a: 1 }, line: { r: 0.4, g: 0.46, b: 0.6, a: 1 } };
                 const slots = [];
                 const cx = window.innerWidth / 2;
                 if (isDot) {
-                    slots.push(makePxSlot('dot', cx - 40, 110, 80, 80,
-                        isRed ? { r: 0.49, g: 0.98, b: 0.64, a: 1 } : { r: 0.49, g: 0.6, b: 0.92, a: 1 },
-                        FRAG_Z_PLANE + 0.04));
+                    slots.push(makePxSlot('dot', cx - 40, 110, 80, 80, pal.dot, FRAG_Z_PLANE + 0.04));
                 } else {
                     const colW = Math.min(560, window.innerWidth * 0.86);
                     const x = cx - colW / 2;
                     let y = window.innerHeight * 0.2;
-                    const surf = isRed ? { r: 0.04, g: 0.14, b: 0.08, a: 1 } : { r: 1, g: 1, b: 1, a: 1 };
-                    const txt = isRed ? { r: 0.62, g: 0.95, b: 0.72, a: 1 } : { r: 0.4, g: 0.46, b: 0.6, a: 1 };
+                    const surf = pal.panel;
+                    const txt = pal.line;
                     for (let k = 0; k < 3; k++) {
                         const h = 92 + k * 12;
                         slots.push(makePxSlot('panel', x, y, colW, h, surf, FRAG_Z_PLANE - 0.04));
@@ -1046,7 +1099,7 @@ export function mountCapsulesEngine({
             // 1. Клик по закрытой капсуле -> перемещение в центр, раскрытие, высыпание и исчезновение обеих капсул
             function applyPillShellAlpha(pillObj) {
                 const a = THREE.MathUtils.clamp(pillObj.shellFade, 0, 1);
-                pillObj.shellMat.opacity = 0.58 * a;
+                pillObj.shellMat.opacity = pillObj.shellBaseOpacity * a;
                 pillObj.innerWallMat.opacity = 0.22 * a;
                 pillObj.seamDotMat.opacity = 0.55 * a;
                 pillObj.group.visible = a > 0.004;
@@ -1096,33 +1149,36 @@ export function mountCapsulesEngine({
                 if (pillObj.state !== 'closed') return;
                 setPillsHidden(false);
 
-                // Если другая капсула активна или исчезла — возвращаем или сбрасываем её
-                const otherPill = pillObj === redPill ? bluePill : redPill;
-                const otherAngles = pillObj === redPill ? blueAngles : redAngles;
-                if (otherPill.state === 'vanished') {
-                    resetPillImmediate(otherPill);
-                } else if (otherPill.state === 'open') {
-                    const dockInfo = getCornerDockTransform();
-                    const distToCenter = Math.hypot(otherPill.group.position.x, otherPill.group.position.y - 0.32);
-                    if (distToCenter < 1.9) {
-                        otherPill.collectAnchor.set(dockInfo.x, dockInfo.y, dockInfo.z);
-                        otherPill.collectScale = dockInfo.scale;
-                    } else {
-                        otherPill.collectAnchor.copy(otherPill.group.position);
-                        otherPill.collectScale = otherPill.curScale;
+                // Если другие капсулы активны или исчезли — возвращаем или сбрасываем их
+                const others = otherPillsOf(pillObj);
+                for (let oi = 0; oi < others.length; oi++) {
+                    const otherPill = others[oi];
+                    const otherAngles = pillAngles[otherPill.id];
+                    if (otherPill.state === 'vanished') {
+                        resetPillImmediate(otherPill);
+                    } else if (otherPill.state === 'open') {
+                        const dockInfo = getCornerDockTransform();
+                        const distToCenter = Math.hypot(otherPill.group.position.x, otherPill.group.position.y - 0.32);
+                        if (distToCenter < 1.9) {
+                            otherPill.collectAnchor.set(dockInfo.x, dockInfo.y, dockInfo.z);
+                            otherPill.collectScale = dockInfo.scale;
+                        } else {
+                            otherPill.collectAnchor.copy(otherPill.group.position);
+                            otherPill.collectScale = otherPill.curScale;
+                        }
+                        startCollectingPill(otherPill, otherAngles, true);
+                    } else if (otherPill.state === 'dock_closing' || otherPill.state === 'docked') {
+                        const dockInfo = getCornerDockTransform();
+                        const distToCenter = Math.hypot(otherPill.group.position.x, otherPill.group.position.y - 0.32);
+                        if (distToCenter < 1.9) {
+                            otherPill.collectAnchor.set(dockInfo.x, dockInfo.y, dockInfo.z);
+                            otherPill.collectScale = dockInfo.scale;
+                        } else {
+                            otherPill.collectAnchor.copy(otherPill.group.position);
+                            otherPill.collectScale = otherPill.curScale;
+                        }
+                        startUndockPill(otherPill, otherAngles, true);
                     }
-                    startCollectingPill(otherPill, otherAngles, true);
-                } else if (otherPill.state === 'dock_closing' || otherPill.state === 'docked') {
-                    const dockInfo = getCornerDockTransform();
-                    const distToCenter = Math.hypot(otherPill.group.position.x, otherPill.group.position.y - 0.32);
-                    if (distToCenter < 1.9) {
-                        otherPill.collectAnchor.set(dockInfo.x, dockInfo.y, dockInfo.z);
-                        otherPill.collectScale = dockInfo.scale;
-                    } else {
-                        otherPill.collectAnchor.copy(otherPill.group.position);
-                        otherPill.collectScale = otherPill.curScale;
-                    }
-                    startUndockPill(otherPill, otherAngles, true);
                 }
 
                 pillObj.collectInPlace = false;
@@ -1131,8 +1187,10 @@ export function mountCapsulesEngine({
                 applyPillShellAlpha(pillObj);
                 pillObj.fragBoxes.visible = true;
                 pillObj.fragDots.visible = true;
-                otherPill.fragBoxes.visible = true;
-                otherPill.fragDots.visible = true;
+                for (let oi = 0; oi < others.length; oi++) {
+                    others[oi].fragBoxes.visible = true;
+                    others[oi].fragDots.visible = true;
+                }
                 pillObj.openTimer = 0;
                 pillObj.themeTriggered = false;
 
@@ -1333,10 +1391,11 @@ export function mountCapsulesEngine({
                     targetScale = dockInfo.scale;
                 }
 
-                // Если включено удержание угловых капсул — вторая капсула паркуется в правый верхний угол;
-                // иначе она остаётся на месте и плавно исчезает вместе с первой после высыпания содержимого
-                const otherPill = pillObj === redPill ? bluePill : redPill;
-                const isParkedTopRight = SEGMENT_CONFIG.keepCornerPillsVisible && pillObj.state === 'closed' && otherPill.state !== 'closed';
+                // Если включено удержание угловых капсул — свободные капсулы паркуются в правый верхний угол;
+                // иначе они остаются на месте и плавно исчезают вместе с первой после высыпания содержимого
+                const others = otherPillsOf(pillObj);
+                const anyOtherActive = others.some(function (p) { return p.state !== 'closed'; });
+                const isParkedTopRight = SEGMENT_CONFIG.keepCornerPillsVisible && pillObj.state === 'closed' && anyOtherActive;
                 if (isParkedTopRight) {
                     const topRightInfo = getTopRightDockTransform();
                     targetPosX = topRightInfo.x + driftX * 0.16;
@@ -1345,8 +1404,10 @@ export function mountCapsulesEngine({
                     targetScale = topRightInfo.scale;
 
                     // Если капсула перелетает из левого нижнего угла в правый верхний, огибаем центр по верхней дуге
-                    const otherInCenter = otherPill.state === 'open' ||
-                        ((otherPill.state === 'undocking' || otherPill.state === 'collecting' || otherPill.state === 'closing') && !otherPill.collectInPlace);
+                    const otherInCenter = others.some(function (p) {
+                        return p.state === 'open' ||
+                            ((p.state === 'undocking' || p.state === 'collecting' || p.state === 'closing') && !p.collectInPlace);
+                    });
                     if (otherInCenter && pillObj.group.position.x < 0.6 && pillObj.group.position.y < topRightInfo.y - 0.65) {
                         targetPosX = Math.min(pillObj.group.position.x, -1.6);
                     }
@@ -1957,11 +2018,11 @@ export function mountCapsulesEngine({
                     pillObj.fragDots.instanceColor.needsUpdate = true;
                 }
 
-                // Управление исчезновением / проявлением оболочки обеих капсул
+                // Управление исчезновением / проявлением оболочки остальных капсул
                 if (!SEGMENT_CONFIG.keepCornerPillsVisible) {
-                    const otherVanishing =
-                        (otherPill.state === 'open' && (otherPill.openTimer > 1.35 || otherPill.pageRevealed)) ||
-                        otherPill.state === 'vanished';
+                    const otherVanishing = others.some(function (p) {
+                        return (p.state === 'open' && (p.openTimer > 1.35 || p.pageRevealed)) || p.state === 'vanished';
+                    });
                     if (pillObj.state === 'closed' && otherVanishing) {
                         pillObj.shellFade = Math.max(0, pillObj.shellFade - dt * 2.3);
                     } else if (
@@ -1977,7 +2038,7 @@ export function mountCapsulesEngine({
                 applyPillShellAlpha(pillObj);
 
                 // Обновление деликатной тени под капсулой
-                const isDarkBg = activeWorldTheme === 'red';
+                const isDarkBg = activeWorldTheme === 'red' || activeWorldTheme === 'black';
                 const shadowVisibility =
                     (pillObj.state === 'docked' || pillObj.state === 'dock_closing' || pillObj.state === 'vanished' || isParkedTopRight || isDarkBg)
                         ? 0.0
@@ -2015,24 +2076,24 @@ export function mountCapsulesEngine({
 
     function getIntersectedPill(clientX, clientY) {
         if (pillsAreHidden) return null;
-        if (!SEGMENT_CONFIG.keepCornerPillsVisible && (activeWorldTheme !== 'default' || redPill.state === 'open' || bluePill.state === 'open')) return null;
+        if (!SEGMENT_CONFIG.keepCornerPillsVisible && (activeWorldTheme !== 'default' || allPills.some(function (p) { return p.state === 'open'; }))) return null;
         const rect = renderer.domElement.getBoundingClientRect();
         if (!rect.width || !rect.height) return null;
         pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
 
-        const hits = raycaster.intersectObjects([redPill.hitMesh, bluePill.hitMesh], false);
+        const hits = raycaster.intersectObjects(allPills.map(function (p) { return p.hitMesh; }), false);
         if (!hits.length) return null;
-        const hitPill = hits[0].object === redPill.hitMesh ? redPill : bluePill;
-        if (hitPill.shellFade < 0.25 || hitPill.state === 'vanished') return null;
+        const hitPill = allPills.find(function (p) { return p.hitMesh === hits[0].object; });
+        if (!hitPill || hitPill.shellFade < 0.25 || hitPill.state === 'vanished') return null;
         return hitPill;
     }
 
     function handlePillClick(clientX, clientY) {
         const pill = getIntersectedPill(clientX, clientY);
         if (!pill) return false;
-        const angles = pill === redPill ? redAngles : blueAngles;
+        const angles = pillAngles[pill.id];
 
         if (pill.state === 'closed') {
             openPill(pill, angles);
@@ -2064,7 +2125,7 @@ export function mountCapsulesEngine({
         renderer.setSize(window.innerWidth, window.innerHeight);
         updateResponsiveBasePositions();
         resizeMatrixCanvas();
-        [redPill, bluePill].forEach(function (p) {
+        allPills.forEach(function (p) {
             if (p.state === 'open' && p.themeTriggered) assignFragmentsToPage(p);
         });
     }
@@ -2136,41 +2197,46 @@ export function mountCapsulesEngine({
         updateMatrixRain(dt);
         stepPillAnimation(redPill, motionProfiles.red, redAngles, dt, elapsed);
         stepPillAnimation(bluePill, motionProfiles.blue, blueAngles, dt, elapsed);
+        stepPillAnimation(blackPill, motionProfiles.black, blackAngles, dt, elapsed);
 
         renderer.render(scene, camera);
     }
 
     rafId = requestAnimationFrame(animate);
 
+    function switchToPill(pillObj) {
+        setPillsHidden(false);
+        showPageStage('default');
+        otherPillsOf(pillObj).forEach(function (p) {
+            if (p.state === 'vanished') resetPillImmediate(p);
+        });
+        if (pillObj.state !== 'closed') {
+            resetPillImmediate(pillObj);
+        }
+        openPill(pillObj, pillAngles[pillObj.id]);
+    }
+
     return {
         backToPills() {
-            resetPill(redPill, redAngles);
-            resetPill(bluePill, blueAngles);
+            allPills.forEach(function (p) { resetPill(p, pillAngles[p.id]); });
             applyWorldTheme('default');
         },
         switchToRed() {
-            setPillsHidden(false);
-            showPageStage('default');
-            if (bluePill.state === 'vanished') resetPillImmediate(bluePill);
-            if (redPill.state !== 'closed') {
-                resetPillImmediate(redPill);
-            }
-            openPill(redPill, redAngles);
+            switchToPill(redPill);
         },
         switchToBlue() {
-            setPillsHidden(false);
-            showPageStage('default');
-            if (redPill.state === 'vanished') resetPillImmediate(redPill);
-            if (bluePill.state !== 'closed') {
-                resetPillImmediate(bluePill);
-            }
-            openPill(bluePill, blueAngles);
+            switchToPill(bluePill);
+        },
+        switchToBlack() {
+            switchToPill(blackPill);
         },
         openImmediate(which) {
             if (which === 'red') {
                 openPill(redPill, redAngles);
             } else if (which === 'blue') {
                 openPill(bluePill, blueAngles);
+            } else if (which === 'black') {
+                openPill(blackPill, blackAngles);
             }
         },
         bindIframeWindow,
