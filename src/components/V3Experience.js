@@ -46,7 +46,7 @@ export default function V3Experience({ posts: initialPosts }) {
             if (active) {
               setVisibleStage(nextStage);
               if (nextStage !== 'blue') setDopeScrolled(false);
-              if (nextStage !== 'black') setUniverseScrolled(false);
+              if (nextStage !== 'silver') setUniverseScrolled(false);
             }
           },
           onPillsHiddenChange: (hidden) => {
@@ -61,13 +61,13 @@ export default function V3Experience({ posts: initialPosts }) {
         // Поддержка прямых ссылок (?style=matrix | ?style=dope | ?style=universe | #project-id)
         const params = new URLSearchParams(window.location.search);
         const forced = params.get('style');
-        const universeHashes = ['#projects', '#music', '#about'];
+        const universeHashes = ['#universe', '#projects', '#music', '#sound', '#terminal-section', '#about'];
         if (forced === 'matrix' || forced === 'one' || forced === 'red') {
           engine.openImmediate('red');
         } else if (forced === 'dope' || forced === 'feed' || forced === 'antigravity' || forced === 'blue') {
           engine.openImmediate('blue');
-        } else if (forced === 'universe' || forced === 'black' || universeHashes.includes(window.location.hash)) {
-          engine.openImmediate('black');
+        } else if (forced === 'universe' || forced === 'silver' || forced === 'gray' || forced === 'black' || universeHashes.includes(window.location.hash)) {
+          engine.openImmediate('silver');
         } else if (window.location.hash && window.location.hash.length > 1 && window.location.hash !== '#top') {
           engine.openImmediate('blue');
         }
@@ -137,7 +137,7 @@ export default function V3Experience({ posts: initialPosts }) {
 
   const showOne = visibleStage === 'red';
   const showDope = visibleStage === 'blue';
-  const showUniverse = visibleStage === 'black';
+  const showUniverse = visibleStage === 'silver';
   const mountOneIframe = worldTheme === 'red' || showOne;
   const hideCaption = SEGMENT_CONFIG.hideCaptionWhenOpen && worldTheme !== 'default';
   const hidePills = !SEGMENT_CONFIG.keepCornerPillsVisible && pillsHidden;
@@ -169,12 +169,12 @@ export default function V3Experience({ posts: initialPosts }) {
     }
   }
 
-  function handleSwitchToBlack() {
+  function handleSwitchToSilver() {
     setPillsHidden(false);
-    if (engineRef.current) engineRef.current.switchToBlack();
+    if (engineRef.current) engineRef.current.switchToSilver();
     else {
-      setWorldTheme('black');
-      setVisibleStage('black');
+      setWorldTheme('silver');
+      setVisibleStage('silver');
     }
   }
 
@@ -186,7 +186,7 @@ export default function V3Experience({ posts: initialPosts }) {
         <div className="matrix-scanlines" />
       </div>
       <div id="theme-blue-layer" />
-      <div id="theme-black-layer" />
+      <div id="theme-silver-layer" />
 
       {/* 2. Страница One (появляется из фрагментов после красной пилюли) */}
       <section
@@ -203,7 +203,7 @@ export default function V3Experience({ posts: initialPosts }) {
           <button type="button" className="one-nav-btn" onClick={handleSwitchToBlue} data-frag="chip">
             ✦ Dope
           </button>
-          <button type="button" className="one-nav-btn" onClick={handleSwitchToBlack} data-frag="chip">
+          <button type="button" className="one-nav-btn" onClick={handleSwitchToSilver} data-frag="chip">
             ● Universe
           </button>
         </div>
@@ -257,11 +257,11 @@ export default function V3Experience({ posts: initialPosts }) {
           posts={posts}
           onMatrix={handleSwitchToRed}
           onChooseStyle={handleBackToPills}
-          onUniverse={handleSwitchToBlack}
+          onUniverse={handleSwitchToSilver}
         />
       </section>
 
-      {/* 3b. Страница Universe (собирается из фрагментов после чёрной пилюли) */}
+      {/* 3b. Страница Universe (собирается из фрагментов после серебристой пилюли) */}
       <section
         id="page-universe"
         ref={pageUniverseRef}
@@ -269,6 +269,7 @@ export default function V3Experience({ posts: initialPosts }) {
         aria-hidden={!showUniverse}
       >
         <UniversePage
+          active={showUniverse}
           onBackToPills={handleBackToPills}
           onMatrix={handleSwitchToRed}
           onDope={handleSwitchToBlue}
@@ -312,8 +313,8 @@ export default function V3Experience({ posts: initialPosts }) {
           <button type="button" className="v3-fb-pill" onClick={handleSwitchToBlue} aria-label="Синяя капсула">
             <span className="v3-fb-cap blue" />
           </button>
-          <button type="button" className="v3-fb-pill" onClick={handleSwitchToBlack} aria-label="Чёрная капсула">
-            <span className="v3-fb-cap black" />
+          <button type="button" className="v3-fb-pill" onClick={handleSwitchToSilver} aria-label="Серебристая капсула">
+            <span className="v3-fb-cap silver" />
           </button>
         </div>
       </div>
