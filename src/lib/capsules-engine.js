@@ -119,8 +119,8 @@ export function mountCapsulesEngine({
     function showPageStage(which) {
         if (destroyed) return;
         if (which === 'blue' && pageDopeEl) pageDopeEl.scrollTop = 0;
-        if (which === 'black' && pageUniverseEl) pageUniverseEl.scrollTop = 0;
-        onStageChange(which === 'red' || which === 'blue' || which === 'black' ? which : 'default');
+        if (which === 'silver' && pageUniverseEl) pageUniverseEl.scrollTop = 0;
+        onStageChange(which === 'red' || which === 'blue' || which === 'silver' ? which : 'default');
     }
 
     function applyWorldTheme(themeName, opts) {
@@ -134,7 +134,7 @@ export function mountCapsulesEngine({
 
         onThemeChange(themeName);
 
-        if (themeName === 'red' || themeName === 'blue' || themeName === 'black') {
+        if (themeName === 'red' || themeName === 'blue' || themeName === 'silver') {
             if (!deferPageReveal) {
                 pageRevealTimer = setTimeout(function () {
                     showPageStage(themeName);
@@ -152,7 +152,7 @@ export function mountCapsulesEngine({
             backToPills: () => applyWorldTheme('default'),
             switchToRed: () => applyWorldTheme('red'),
             switchToBlue: () => applyWorldTheme('blue'),
-            switchToBlack: () => applyWorldTheme('black'),
+            switchToSilver: () => applyWorldTheme('silver'),
             bindIframeWindow: () => {},
             destroy: () => {
                 destroyed = true;
@@ -607,30 +607,27 @@ export function mountCapsulesEngine({
                 shadowOuter: 'rgba(0, 40, 220, 0.04)'
             });
 
-            // Чёрная капсула с кислотным содержимым (при высыпании -> тёмная вселенная ONEDOPEA Digital Universe)
-            const blackPill = buildGelCapsule({
-                id: 'black',
+            // Светло-серая (серебристая) капсула с кислотным содержимым (при высыпании -> тёмная вселенная ONEDOPEA Interactive Universe)
+            const silverPill = buildGelCapsule({
+                id: 'silver',
                 baseX: 0,
                 baseY: 0.08,
                 baseZ: 0,
-                shellColor: 0x030305,
-                shellOpacity: 0.82,
-                shellRoughness: 0.06,
-                shellReflectivity: 0.5,
-                shellEnvIntensity: 0.4,
-                emissiveColor: 0x000000,
-                innerWallColor: 0x0a0c10,
+                shellColor: 0x1d2129,
+                shellOpacity: 0.85,
+                shellEnvIntensity: 0.6,
+                emissiveColor: 0x0c0f14,
+                innerWallColor: 0x6a7280,
                 innerColor: 0xc4ff38,
-                innerEmissive: 0x84cc16,
-                fragEmissiveIntensity: 1.4,
+                innerEmissive: 0x3f6212,
                 themeGrainColor: 0xc4ff38,
                 themeGrainEmissive: 0x65a30d,
-                shadowCore: 'rgba(12, 14, 20, 0.32)',
-                shadowMid: 'rgba(10, 12, 18, 0.15)',
-                shadowOuter: 'rgba(8, 10, 16, 0.04)'
+                shadowCore: 'rgba(150, 158, 170, 0.30)',
+                shadowMid: 'rgba(130, 138, 150, 0.14)',
+                shadowOuter: 'rgba(110, 118, 130, 0.04)'
             });
 
-            const allPills = [redPill, bluePill, blackPill];
+            const allPills = [redPill, bluePill, silverPill];
 
             // Несинхронизированные гармоники для хаотичного вращения по всем осям и дрейфа на 5–30 пикселей
             const motionProfiles = {
@@ -650,7 +647,7 @@ export function mountCapsulesEngine({
                     driftY: { f1: 0.67, f2: 1.37, ampPx: 20, phase: 0.6 },
                     driftZ: { f1: 0.77, f2: 1.21, ampPx: 16, phase: 3.1 }
                 },
-                black: {
+                silver: {
                     rotX: { baseSpeed: 0.30, f1: 0.71, a1: 0.52, f2: 1.31, a2: 0.27, f3: 2.03, a3: 0.15, phase: 4.2 },
                     rotY: { baseSpeed: -0.36, f1: 0.63, a1: 0.60, f2: 1.23, a2: 0.29, f3: 1.79, a3: 0.17, phase: 2.6 },
                     rotZ: { baseSpeed: 0.24, f1: 0.57, a1: 0.46, f2: 1.41, a2: 0.25, f3: 2.17, a3: 0.13, phase: 1.1 },
@@ -662,8 +659,8 @@ export function mountCapsulesEngine({
 
             const redAngles = { x: 0.2, y: 0.4, z: -0.15 };
             const blueAngles = { x: -0.25, y: -0.35, z: 0.18 };
-            const blackAngles = { x: 0.32, y: -0.52, z: 0.1 };
-            const pillAngles = { red: redAngles, blue: blueAngles, black: blackAngles };
+            const silverAngles = { x: 0.32, y: -0.52, z: 0.1 };
+            const pillAngles = { red: redAngles, blue: blueAngles, silver: silverAngles };
 
             function otherPillsOf(pillObj) {
                 return allPills.filter(function (p) { return p !== pillObj; });
@@ -750,11 +747,11 @@ export function mountCapsulesEngine({
             function updateResponsiveBasePositions() {
                 const isNarrow = window.innerWidth < 680;
                 if (isNarrow) {
-                    // На узких экранах — вертикальная стопка: красная, чёрная, синяя
+                    // На узких экранах — вертикальная стопка: красная, серебристая, синяя
                     redPill.baseX = 0;
                     redPill.baseY = 1.66;
-                    blackPill.baseX = 0;
-                    blackPill.baseY = 0;
+                    silverPill.baseX = 0;
+                    silverPill.baseY = 0;
                     bluePill.baseX = 0;
                     bluePill.baseY = -1.66;
                     camera.position.z = 10.4;
@@ -762,8 +759,8 @@ export function mountCapsulesEngine({
                     // На широких — три в ряд; камера отъезжает, чтобы все три помещались по ширине
                     redPill.baseX = -2.6;
                     redPill.baseY = 0.08;
-                    blackPill.baseX = 0;
-                    blackPill.baseY = 0.08;
+                    silverPill.baseX = 0;
+                    silverPill.baseY = 0.08;
                     bluePill.baseX = 2.6;
                     bluePill.baseY = 0.08;
                     const aspect = Math.max(0.4, window.innerWidth / Math.max(window.innerHeight, 1));
@@ -863,11 +860,11 @@ export function mountCapsulesEngine({
 
             // Съём реальной раскладки страницы: каждый элемент с data-frag становится слотом
             function computePageSlots(which) {
-                const pageEl = which === 'red' ? pageOneEl : which === 'black' ? pageUniverseEl : pageDopeEl;
+                const pageEl = which === 'red' ? pageOneEl : which === 'silver' ? pageUniverseEl : pageDopeEl;
                 // Запасные цвета слотов, если реальный стиль элемента прозрачный
                 const pal = which === 'red'
                     ? { panel: { r: 0.04, g: 0.14, b: 0.08, a: 1 }, chip: { r: 0.29, g: 0.86, b: 0.5, a: 1 }, dot: { r: 0.49, g: 0.98, b: 0.64, a: 1 }, line: { r: 0.62, g: 0.95, b: 0.72, a: 1 } }
-                    : which === 'black'
+                    : which === 'silver'
                         ? { panel: { r: 0.067, g: 0.075, b: 0.094, a: 1 }, chip: { r: 0.77, g: 1, b: 0.22, a: 1 }, dot: { r: 0.65, g: 0.54, b: 1, a: 1 }, line: { r: 0.95, g: 0.95, b: 0.94, a: 1 } }
                         : { panel: { r: 1, g: 1, b: 1, a: 1 }, chip: { r: 0.55, g: 0.6, b: 0.95, a: 1 }, dot: { r: 0.49, g: 0.6, b: 0.92, a: 1 }, line: { r: 0.4, g: 0.46, b: 0.6, a: 1 } };
                 const slots = [];
@@ -875,7 +872,7 @@ export function mountCapsulesEngine({
                 if (!pageEl) return fallbackPageSlots(which, false).concat(fallbackPageSlots(which, true));
 
                 pageEl.classList.add('is-measuring');
-                if (which === 'blue' || which === 'black') pageEl.scrollTop = 0;
+                if (which === 'blue' || which === 'silver') pageEl.scrollTop = 0;
 
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
@@ -968,7 +965,7 @@ export function mountCapsulesEngine({
             function fallbackPageSlots(which, isDot) {
                 const pal = which === 'red'
                     ? { panel: { r: 0.04, g: 0.14, b: 0.08, a: 1 }, dot: { r: 0.49, g: 0.98, b: 0.64, a: 1 }, line: { r: 0.62, g: 0.95, b: 0.72, a: 1 } }
-                    : which === 'black'
+                    : which === 'silver'
                         ? { panel: { r: 0.067, g: 0.075, b: 0.094, a: 1 }, dot: { r: 0.65, g: 0.54, b: 1, a: 1 }, line: { r: 0.95, g: 0.95, b: 0.94, a: 1 } }
                         : { panel: { r: 1, g: 1, b: 1, a: 1 }, dot: { r: 0.49, g: 0.6, b: 0.92, a: 1 }, line: { r: 0.4, g: 0.46, b: 0.6, a: 1 } };
                 const slots = [];
@@ -2038,7 +2035,7 @@ export function mountCapsulesEngine({
                 applyPillShellAlpha(pillObj);
 
                 // Обновление деликатной тени под капсулой
-                const isDarkBg = activeWorldTheme === 'red' || activeWorldTheme === 'black';
+                const isDarkBg = activeWorldTheme === 'red' || activeWorldTheme === 'silver';
                 const shadowVisibility =
                     (pillObj.state === 'docked' || pillObj.state === 'dock_closing' || pillObj.state === 'vanished' || isParkedTopRight || isDarkBg)
                         ? 0.0
@@ -2197,7 +2194,7 @@ export function mountCapsulesEngine({
         updateMatrixRain(dt);
         stepPillAnimation(redPill, motionProfiles.red, redAngles, dt, elapsed);
         stepPillAnimation(bluePill, motionProfiles.blue, blueAngles, dt, elapsed);
-        stepPillAnimation(blackPill, motionProfiles.black, blackAngles, dt, elapsed);
+        stepPillAnimation(silverPill, motionProfiles.silver, silverAngles, dt, elapsed);
 
         renderer.render(scene, camera);
     }
@@ -2227,16 +2224,16 @@ export function mountCapsulesEngine({
         switchToBlue() {
             switchToPill(bluePill);
         },
-        switchToBlack() {
-            switchToPill(blackPill);
+        switchToSilver() {
+            switchToPill(silverPill);
         },
         openImmediate(which) {
             if (which === 'red') {
                 openPill(redPill, redAngles);
             } else if (which === 'blue') {
                 openPill(bluePill, blueAngles);
-            } else if (which === 'black') {
-                openPill(blackPill, blackAngles);
+            } else if (which === 'silver') {
+                openPill(silverPill, silverAngles);
             }
         },
         bindIframeWindow,
