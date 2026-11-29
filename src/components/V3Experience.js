@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Feed from './Feed';
+import SinceTimer from './SinceTimer';
 import { createClient } from '@/lib/supabase/client';
 import { ensureThreeLoaded, mountCapsulesEngine, SEGMENT_CONFIG } from '@/lib/capsules-engine';
 
@@ -259,6 +260,9 @@ export default function V3Experience({ posts: initialPosts }) {
       <div id="choose-caption" className={hideCaption ? 'is-hidden' : ''}>
         Выбирай!
       </div>
+
+      {/* 5. Живой таймер «с 16 ноября 2026» — только на главном экране с пилюлями */}
+      <SinceTimer hidden={worldTheme !== 'default'} />
     </div>
   );
 }
