@@ -1,0 +1,1183 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>ONEDOPEA — One mind. Infinite dope.</title>
+<meta name="description" content="ONEDOPEA — независимая цифровая вселенная. Проекты, технологии, музыка и эксперименты.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #090909;
+  --fg: #f2f0e9;
+  --muted: #898982;
+  --lime: #c8ff36;
+  --line: rgba(255,255,255,.13);
+  --mono: "DM Mono", monospace;
+  --sans: "Manrope", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  overflow-x: hidden;
+  cursor: none;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+
+::selection { background: var(--lime); color: #080808; }
+
+#noise {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 20;
+  opacity: .055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  animation: noiseMove .2s steps(2) infinite;
+}
+@keyframes noiseMove {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(2%,-1%); }
+  50% { transform: translate(-1%,2%); }
+  75% { transform: translate(1%,1%); }
+  100% { transform: translate(-2%,-1%); }
+}
+
+#progress {
+  position: fixed;
+  z-index: 100;
+  top: 0; left: 0;
+  height: 2px;
+  width: 0;
+  background: var(--lime);
+  box-shadow: 0 0 12px var(--lime);
+}
+
+.cursor, .cursor-ring {
+  position: fixed;
+  z-index: 200;
+  top: 0; left: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+}
+.cursor {
+  width: 5px; height: 5px;
+  background: var(--lime);
+}
+.cursor-ring {
+  width: 34px; height: 34px;
+  border: 1px solid rgba(200,255,54,.65);
+  transition: width .25s, height .25s, background .25s;
+}
+body:has(a:hover) .cursor-ring,
+body:has(button:hover) .cursor-ring {
+  width: 60px; height: 60px;
+  background: rgba(200,255,54,.08);
+}
+
+header {
+  position: fixed;
+  z-index: 50;
+  top: 0; left: 0;
+  width: 100%;
+  height: 82px;
+  padding: 0 5vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  mix-blend-mode: difference;
+}
+.logo {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -.08em;
+}
+.logo span { color: var(--lime); }
+.nav {
+  display: flex;
+  gap: 34px;
+  align-items: center;
+}
+.nav a, .nav-label {
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: rgba(255,255,255,.75);
+  transition: color .25s;
+}
+.nav a:hover { color: var(--lime); }
+.menu-button {
+  display: none;
+  color: white;
+  border: 0;
+  background: none;
+  font: 11px var(--mono);
+}
+
+.hero {
+  min-height: 100svh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 130px 5vw 70px;
+  overflow: hidden;
+}
+.hero-topline {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font: 10px var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 2;
+}
+.hero-title {
+  position: relative;
+  z-index: 3;
+  margin: 7vh 0 0;
+  font-size: clamp(72px, 14.8vw, 220px);
+  line-height: .78;
+  letter-spacing: -.105em;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.hero-title .line {
+  display: block;
+  overflow: hidden;
+}
+.hero-title .line span {
+  display: inline-block;
+  animation: titleIn 1.1s cubic-bezier(.16,1,.3,1) both;
+}
+.hero-title .line:nth-child(2) span { animation-delay: .13s; }
+.hero-title .outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,.65);
+}
+@keyframes titleIn {
+  from { transform: translateY(110%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.hero-bottom {
+  position: relative;
+  z-index: 4;
+  margin-top: 6vh;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 30px;
+}
+.hero-description {
+  max-width: 340px;
+  color: #aaa9a1;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.hero-description strong { color: white; font-weight: 700; }
+.hero-index {
+  color: var(--lime);
+  font: 11px var(--mono);
+  letter-spacing: .1em;
+}
+
+.hero-art {
+  position: absolute;
+  width: min(53vw, 730px);
+  aspect-ratio: 1;
+  right: 3%;
+  top: 12%;
+  z-index: 1;
+  pointer-events: none;
+  animation: artFloat 8s ease-in-out infinite;
+}
+@keyframes artFloat {
+  0%,100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-22px) rotate(3deg); }
+}
+.hero-art svg { width: 100%; height: 100%; overflow: visible; }
+.orbit {
+  transform-origin: 50% 50%;
+  animation: spin 26s linear infinite;
+}
+.orbit.reverse { animation-direction: reverse; animation-duration: 34s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hero-glow {
+  position: absolute;
+  width: 50vw; height: 50vw;
+  right: 3%; top: 15%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(174,255,43,.13), rgba(90,40,170,.08) 40%, transparent 70%);
+  filter: blur(35px);
+}
+
+.scroll-note {
+  position: absolute;
+  bottom: 30px; left: 5vw;
+  display: flex; align-items: center; gap: 14px;
+  color: #777;
+  font: 9px var(--mono);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.scroll-note i {
+  display: block;
+  width: 40px; height: 1px;
+  background: var(--lime);
+  animation: linePulse 2s infinite;
+}
+@keyframes linePulse {
+  0%,100% { transform: scaleX(.35); transform-origin: left; }
+  50% { transform: scaleX(1); transform-origin: left; }
+}
+
+.marquee {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  padding: 20px 0;
+  transform: rotate(-1.3deg) scale(1.02);
+  background: var(--lime);
+  color: #090909;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 25s linear infinite;
+}
+.marquee span {
+  white-space: nowrap;
+  font-size: clamp(20px, 3vw, 40px);
+  font-weight: 900;
+  letter-spacing: -.06em;
+  padding-right: 35px;
+}
+.marquee b { color: #777; padding: 0 20px; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.intro {
+  padding: 190px 10vw 170px;
+  position: relative;
+}
+.eyebrow {
+  color: var(--lime);
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .17em;
+}
+.intro h2 {
+  max-width: 1100px;
+  font-size: clamp(40px, 7.6vw, 108px);
+  line-height: .98;
+  letter-spacing: -.075em;
+  font-weight: 800;
+  margin: 36px 0;
+}
+.intro h2 span { color: #686861; }
+.intro-bottom {
+  display: flex;
+  justify-content: flex-end;
+}
+.intro-bottom p {
+  max-width: 340px;
+  color: #999991;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+.section-heading {
+  padding: 0 5vw 35px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+}
+.section-heading h2 {
+  font-size: clamp(42px, 7vw, 90px);
+  letter-spacing: -.08em;
+  line-height: .9;
+  margin: 20px 0 0;
+}
+.section-heading small {
+  color: #777;
+  font: 10px var(--mono);
+  letter-spacing: .1em;
+}
+
+.projects { padding: 50px 0 120px; }
+.project {
+  --accent: #c8ff36;
+  --project-bg: #171a10;
+  position: relative;
+  min-height: 760px;
+  height: 92svh;
+  max-height: 1000px;
+  margin: 0 2vw 22px;
+  border-radius: 5px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--project-bg);
+  display: flex;
+  align-items: center;
+  padding: 7vw;
+}
+.project::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 75% 45%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 48%),
+    linear-gradient(120deg, transparent 20%, rgba(0,0,0,.2));
+}
+.project::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .15;
+  background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+.project-content {
+  position: relative;
+  z-index: 3;
+  max-width: 560px;
+}
+.project-number {
+  font: 11px var(--mono);
+  color: var(--accent);
+  letter-spacing: .15em;
+}
+.project h3 {
+  font-size: clamp(48px, 8.5vw, 118px);
+  line-height: .82;
+  letter-spacing: -.095em;
+  font-weight: 900;
+  margin: 28px 0;
+  text-transform: uppercase;
+}
+.project-subtitle {
+  font-size: clamp(17px, 2vw, 24px);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  margin-bottom: 15px;
+}
+.project-desc {
+  max-width: 370px;
+  color: rgba(255,255,255,.62);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 25px;
+}
+.project-meta span {
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 30px;
+  padding: 7px 12px;
+  font: 9px var(--mono);
+  color: rgba(255,255,255,.7);
+}
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 35px;
+  color: var(--accent);
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.project-link i {
+  width: 34px; height: 34px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  transition: transform .3s, background .3s, color .3s;
+}
+.project-link:hover i {
+  transform: rotate(45deg);
+  background: var(--accent);
+  color: #080808;
+}
+.project-visual {
+  position: absolute;
+  width: 58%;
+  height: 100%;
+  right: -3%;
+  top: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  pointer-events: none;
+}
+.project-visual svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.float { animation: float 6s ease-in-out infinite; transform-origin: center; }
+.float-slow { animation: float 9s ease-in-out infinite reverse; }
+@keyframes float {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-25px) rotate(3deg); }
+}
+.spin { transform-origin: center; animation: spin 22s linear infinite; }
+.pulse { animation: pulse 3s ease-in-out infinite; transform-origin: center; }
+@keyframes pulse {
+  0%,100% { opacity: .55; transform: scale(.96); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+.project:nth-of-type(even) .project-content { margin-left: auto; }
+.project:nth-of-type(even) .project-visual { right: auto; left: -3%; }
+.project:nth-of-type(even) .project-content { text-align: right; }
+.project:nth-of-type(even) .project-desc { margin-left: auto; }
+.project:nth-of-type(even) .project-meta { justify-content: flex-end; }
+
+.bot { --accent: #c8ff36; --project-bg: #151a0e; }
+.titan { --accent: #ff9a4a; --project-bg: #1c1511; }
+.audio { --accent: #c6a5ff; --project-bg: #171322; }
+.work { --accent: #7be8ff; --project-bg: #101b20; }
+.lesnoe { --accent: #a4ffae; --project-bg: #101b15; }
+.break { --accent: #ff8eae; --project-bg: #20121a; }
+.ex { --accent: #f1e4a0; --project-bg: #1d1b14; }
+
+.music {
+  min-height: 100svh;
+  padding: 130px 7vw;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #0c0b10;
+}
+.music::before {
+  content: "";
+  position: absolute;
+  width: 70vw; height: 70vw;
+  left: 15%; top: 5%;
+  background: radial-gradient(circle, rgba(125,68,255,.2), transparent 65%);
+  filter: blur(40px);
+}
+.music-content { position: relative; z-index: 2; }
+.music h2 {
+  font-size: clamp(60px, 12vw, 170px);
+  line-height: .8;
+  letter-spacing: -.1em;
+  margin: 35px 0;
+  font-weight: 900;
+}
+.music h2 span { color: #b89aff; }
+.music-description {
+  max-width: 390px;
+  color: #a7a3b0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.music-orb {
+  position: absolute;
+  width: min(55vw, 700px);
+  right: 2%; top: 12%;
+  aspect-ratio: 1;
+  animation: artFloat 9s ease-in-out infinite;
+}
+.music-orb svg { width: 100%; height: 100%; }
+.wave-bars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 55px;
+  margin-top: 40px;
+}
+.wave-bars i {
+  display: block;
+  width: 3px;
+  height: var(--h);
+  background: #b89aff;
+  border-radius: 5px;
+  animation: equalize var(--d) ease-in-out infinite alternate;
+}
+@keyframes equalize {
+  from { transform: scaleY(.3); }
+  to { transform: scaleY(1); }
+}
+.music-link {
+  display: inline-flex;
+  margin-top: 38px;
+  border-bottom: 1px solid #b89aff;
+  padding-bottom: 10px;
+  color: #d3c3ff;
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+
+.manifesto {
+  padding: 180px 8vw 200px;
+  position: relative;
+  overflow: hidden;
+}
+.manifesto h2 {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(45px, 9.5vw, 130px);
+  line-height: .9;
+  letter-spacing: -.09em;
+  max-width: 1150px;
+  margin: 35px 0;
+}
+.manifesto h2 span {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,.5);
+}
+.manifesto-note {
+  position: relative;
+  z-index: 2;
+  max-width: 330px;
+  margin-left: auto;
+  color: #92928b;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.manifesto-orbit {
+  position: absolute;
+  right: -15%;
+  top: 4%;
+  width: 50vw;
+  opacity: .35;
+  animation: spin 55s linear infinite;
+}
+
+footer {
+  padding: 45px 5vw 35px;
+  border-top: 1px solid var(--line);
+}
+.footer-top {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 30px;
+}
+.footer-title {
+  font-size: clamp(60px, 13vw, 180px);
+  font-weight: 900;
+  letter-spacing: -.11em;
+  line-height: .8;
+}
+.footer-title span { color: var(--lime); }
+.footer-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  color: #aaa;
+}
+.footer-contact a:hover { color: var(--lime); }
+.footer-bottom {
+  margin-top: 90px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  color: #666;
+  font: 9px var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(35px);
+  transition: opacity .9s cubic-bezier(.16,1,.3,1), transform .9s cubic-bezier(.16,1,.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 800px) {
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none; }
+  header { height: 68px; }
+  .nav { gap: 15px; }
+  .nav a { font-size: 8px; }
+  .hero { min-height: 90svh; padding-top: 120px; }
+  .hero-art { width: 85vw; right: -25%; top: 18%; opacity: .8; }
+  .hero-title { font-size: clamp(65px, 17vw, 130px); margin-top: 12vh; }
+  .hero-bottom { align-items: start; flex-direction: column; margin-top: 8vh; }
+  .hero-description { max-width: 290px; }
+  .intro { padding: 120px 7vw; }
+  .project {
+    min-height: 720px;
+    height: 88svh;
+    padding: 9vw 7vw;
+    align-items: end;
+  }
+  .project-content { max-width: 100%; margin: 0 !important; text-align: left !important; }
+  .project-desc { margin-left: 0 !important; }
+  .project-meta { justify-content: flex-start !important; }
+  .project-visual {
+    width: 100%;
+    height: 68%;
+    right: -15% !important;
+    left: auto !important;
+    top: -5%;
+    opacity: .8;
+  }
+  .project h3 { font-size: clamp(52px, 14vw, 95px); }
+  .project-content { text-shadow: 0 2px 20px rgba(0,0,0,.3); }
+  .music { min-height: 90svh; padding: 110px 7vw; }
+  .music-orb { width: 95vw; right: -35%; top: 8%; opacity: .7; }
+  .music h2 { font-size: 18vw; }
+  .manifesto { padding: 130px 7vw; }
+  .manifesto-orbit { width: 85vw; right: -30%; }
+  .footer-top { flex-direction: column; align-items: start; }
+  .footer-bottom { margin-top: 60px; }
+}
+@media (max-width: 520px) {
+  .nav a:not(:last-child) { display: none; }
+  .nav::after { content: "MENU"; font: 9px var(--mono); color: var(--lime); }
+  .hero-topline { font-size: 8px; }
+  .hero-title { font-size: 18vw; }
+  .hero-index { margin-top: 20px; }
+  .section-heading { align-items: start; flex-direction: column; gap: 20px; }
+  .project { margin: 0 9px 12px; border-radius: 3px; min-height: 700px; }
+  .project h3 { font-size: 15vw; }
+  .project-desc { font-size: 12px; }
+  .footer-bottom { flex-direction: column; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+
+<body>
+<div id="progress"></div>
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+<div id="noise"></div>
+
+<header>
+  <a class="logo" href="#top">ONE<span>DOPEA</span></a>
+  <nav class="nav">
+    <a href="#about">Вселенная</a>
+    <a href="#projects">Проекты</a>
+    <a href="#sound">Музыка</a>
+    <a href="#contact">Контакт</a>
+  </nav>
+  <div class="nav-label">Independent universe®</div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="hero-topline">
+    <span>Independent digital universe</span>
+    <span>Est. beyond limits / 001</span>
+  </div>
+
+  <div class="hero-glow"></div>
+
+  <div class="hero-art" id="heroArt">
+    <svg viewBox="0 0 700 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="sphere" cx="35%" cy="25%" r="75%">
+          <stop offset="0" stop-color="#f0ffb0"/>
+          <stop offset=".18" stop-color="#c8ff36"/>
+          <stop offset=".48" stop-color="#8ba52d"/>
+          <stop offset=".72" stop-color="#353c1e"/>
+          <stop offset="1" stop-color="#11130c"/>
+        </radialGradient>
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#fff"/>
+          <stop offset=".25" stop-color="#555"/>
+          <stop offset=".48" stop-color="#ddd"/>
+          <stop offset=".7" stop-color="#444"/>
+          <stop offset="1" stop-color="#eee"/>
+        </linearGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+      </defs>
+      <circle cx="350" cy="350" r="205" fill="#b5ff31" opacity=".14" filter="url(#blur)"/>
+      <g class="orbit">
+        <ellipse cx="350" cy="350" rx="300" ry="115" stroke="url(#metal)" stroke-width="2" transform="rotate(-35 350 350)" opacity=".8"/>
+        <ellipse cx="350" cy="350" rx="270" ry="95" stroke="#c8ff36" stroke-width="1" transform="rotate(42 350 350)" opacity=".6"/>
+      </g>
+      <g class="orbit reverse">
+        <ellipse cx="350" cy="350" rx="240" ry="165" stroke="#eee" stroke-width="1" transform="rotate(72 350 350)" opacity=".5"/>
+      </g>
+      <circle cx="350" cy="350" r="155" fill="url(#sphere)"/>
+      <path d="M235 280C270 185 405 170 468 254C508 310 466 369 400 384C337 398 291 350 251 390C218 420 203 352 235 280Z" fill="#eaff9b" opacity=".25"/>
+      <path d="M255 250C315 185 415 207 453 263" stroke="white" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+      <path d="M232 420C300 470 408 475 465 395" stroke="#d6ff6a" stroke-width="2" opacity=".5"/>
+      <circle cx="510" cy="190" r="13" fill="#c8ff36"/>
+      <circle cx="175" cy="455" r="7" fill="#fff"/>
+      <circle cx="520" cy="510" r="5" fill="#c8ff36"/>
+    </svg>
+  </div>
+
+  <h1 class="hero-title">
+    <span class="line"><span>ONE</span></span>
+    <span class="line outline"><span>DOPEA.</span></span>
+  </h1>
+
+  <div class="hero-bottom">
+    <p class="hero-description">
+      <strong>Одна голова. Бесконечность идей.</strong><br>
+      Цифровая территория, где технологии встречаются с воображением. Здесь создают не по инструкции.
+    </p>
+    <div class="hero-index">SCROLL TO EXPLORE ↓</div>
+  </div>
+  <div class="scroll-note"><i></i> Welcome to the dope side</div>
+</section>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span>ONE MIND <b>✳</b> INFINITE DOPE <b>✳</b> ZERO LIMITS <b>✳</b> NO DEFAULT MODE <b>✳</b></span>
+    <span>ONE MIND <b>✳</b> INFINITE DOPE <b>✳</b> ZERO LIMITS <b>✳</b> NO DEFAULT MODE <b>✳</b></span>
+  </div>
+</div>
+
+<section class="intro reveal" id="about">
+  <div class="eyebrow">01 / The philosophy</div>
+  <h2>
+    NOT A PORTFOLIO.<br>
+    <span>A STATE</span> OF MIND.
+  </h2>
+  <div class="intro-bottom">
+    <p>
+      ONEDOPEA — не витрина ради красивых картинок. Это живая коллекция идей, цифровых продуктов и экспериментов. У каждого проекта свой характер. У всех — один источник энергии.
+    </p>
+  </div>
+</section>
+
+<section class="projects" id="projects">
+  <div class="section-heading reveal">
+    <div>
+      <div class="eyebrow">02 / Selected realities</div>
+      <h2>MADE IN<br>THIS UNIVERSE.</h2>
+    </div>
+    <small>01 — 07 / PROJECT ARCHIVE</small>
+  </div>
+
+  <!-- BOTCONTROL -->
+  <article class="project bot">
+    <div class="project-content reveal">
+      <div class="project-number">01 / AUTOMATION</div>
+      <h3>BOT<br>CONTROL</h3>
+      <div class="project-subtitle">Боты на свободе. Сервер не нужен.</div>
+      <p class="project-desc">
+        Создание и управление Telegram-ботами без сложной инфраструктуры. Сценарии, автоматизация и контроль — прямо с устройства. Меньше возни с серверами. Больше времени на идеи.
+      </p>
+      <div class="project-meta"><span>ANDROID</span><span>PYTHON</span><span>TELEGRAM</span></div>
+      <a class="project-link" href="#"><span>Explore project</span><i>↗</i></a>
+    </div>
+    <div class="project-visual">
+      <svg viewBox="0 0 700 700" fill="none">
+        <defs>
+          <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#e4ff9b"/><stop offset=".5" stop-color="#7c9d22"/><stop offset="1" stop-color="#283412"/>
+          </linearGradient>
+          <filter id="shadow"><feGaussianBlur stdDeviation="20"/></filter>
+        </defs>
+        <circle cx="360" cy="350" r="220" fill="#c8ff36" opacity=".1" filter="url(#shadow)"/>
+        <g class="float">
+          <rect x="235" y="95" width="240" height="490" rx="38" fill="#0b0d08" stroke="url(#phone)" stroke-width="5" transform="rotate(9 355 340)"/>
+          <rect x="251" y="125" width="208" height="420" rx="23" fill="#20271a" transform="rotate(9 355 340)"/>
+          <rect x="278" y="185" width="140" height="60" rx="13" fill="#c8ff36" transform="rotate(9 355 340)"/>
+          <rect x="290" y="280" width="125" height="15" rx="7" fill="#8da64e" transform="rotate(9 355 340)"/>
+          <rect x="285" y="315" width="145" height="15" rx="7" fill="#65783b" transform="rotate(9 355 340)"/>
+          <rect x="280" y="350" width="110" height="15" rx="7" fill="#65783b" transform="rotate(9 355 340)"/>
+          <circle cx="355" cy="455" r="34" stroke="#c8ff36" stroke-width="2" transform="rotate(9 355 340)"/>
+        </g>
+        <g class="pulse">
+          <circle cx="500" cy="180" r="45" fill="#c8ff36"/>
+          <path d="M480 180L494 194L522 164" stroke="#101408" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <circle cx="175" cy="470" r="18" stroke="#c8ff36" stroke-width="2"/>
+        <path d="M175 440V500M145 470H205" stroke="#c8ff36" opacity=".5"/>
+      </svg>
+    </div>
+  </article>
+
+  <!-- TITAN -->
+  <article class="project titan">
+    <div class="project-content reveal">
+      <div class="project-number">02 / INDUSTRIAL POWER</div>
+      <h3>ТИТАН</h3>
+      <div class="project-subtitle">Тяжёлые задачи. Точный расчёт.</div>
+      <p class="project-desc">
+        Цифровой инструмент для мира, где важен каждый метр и каждая тонна. Подбор автокрана, расчёт параметров и заявка без бесконечных звонков.
+      </p>
+      <div class="project-meta"><span>WEB</span><span>CALCULATOR</span><span>LOGISTICS</span></div>
+      <a class="project-link" href="#"><span>Explore project</span><i>↗</i></a>
+    </div>
+    <div class="project-visual">
+      <svg viewBox="0 0 700 700" fill="none">
+        <defs>
+          <linearGradient id="crane" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#ffe0a6"/><stop offset="1" stop-color="#d65d20"/>
+          </linearGradient>
+        </defs>
+        <g class="float">
+          <path d="M190 530H560" stroke="#ff9a4a" stroke-width="14" stroke-linecap="round"/>
+          <path d="M270 530L300 390H430L470 530" stroke="url(#crane)" stroke-width="20" stroke-linejoin="round"/>
+          <path d="M325 390L220 130H570" stroke="#ff9a4a" stroke-width="18" stroke-linejoin="round"/>
+          <path d="M220 130L180 165M220 130L265 165" stroke="#ffca8b" stroke-width="8"/>
+          <path d="M570 130L610 165" stroke="#ff9a4a" stroke-width="10"/>
+          <path d="M540 130V285" stroke="#ffe0a6" stroke-width="5"/>
+          <path d="M520 285Q540 320 560 285" stroke="#ffe0a6" stroke-width="8"/>
+          <rect x="335" y="420" width="95" height="60" rx="8" fill="#ff9a4a"/>
+          <circle cx="310" cy="545" r="38" fill="#17120f" stroke="#ff9a4a" stroke-width="10"/>
+          <circle cx="480" cy="545" r="38" fill="#17120f" stroke="#ff9a4a" stroke-width="10"/>
+        </g>
+        <g class="spin" opacity=".5">
+          <circle cx="380" cy="330" r="240" stroke="#ff9a4a" stroke-width="1" stroke-dasharray="4 12"/>
+        </g>
+      </svg>
+    </div>
+  </article>
+
+  <!-- VISION AUDIO -->
+  <article class="project audio">
+    <div class="project-content reveal">
+      <div class="project-number">03 / SOUND CULTURE</div>
+      <h3>VISION<br>AUDIO</h3>
+      <div class="project-subtitle">Твоя музыка. Твои правила.</div>
+      <p class="project-desc">
+        Музыка без лишнего шума. Независимая музыкальная среда с локальной фонотекой, визуальным звуком и собственным ритмом. Не просто слушать — чувствовать.
+      </p>
+      <div class="project-meta"><span>WEB AUDIO</span><span>LOCAL FIRST</span><span>MUSIC</span></div>
+      <a class="project-link" href="#"><span>Enter the sound</span><i>↗</i></a>
+    </div>
+    <div class="project-visual">
+      <svg viewBox="0 0 700 700" fill="none">
+        <defs>
+          <radialGradient id="vinyl">
+            <stop stop-color="#c6a5ff"/><stop offset=".18" stop-color="#6c4a9f"/><stop offset=".7" stop-color="#211831"/><stop offset="1" stop-color="#08070c"/>
+          </radialGradient>
+        </defs>
+        <g class="float">
+          <circle cx="370" cy="350" r="235" fill="url(#vinyl)" stroke="#c6a5ff" stroke-width="2"/>
+          <circle cx="370" cy="350" r="195" stroke="#bfa1ed" stroke-width="2" opacity=".4"/>
+          <circle cx="370" cy="350" r="165" stroke="#bfa1ed" opacity=".5"/>
+          <circle cx="370" cy="350" r="125" stroke="#bfa1ed" opacity=".5"/>
+          <circle cx="370" cy="350" r="88" fill="#c6a5ff"/>
+          <circle cx="370" cy="350" r="18" fill="#181020"/>
+          <path d="M370 115V585M135 350H605" stroke="#c6a5ff" opacity=".16"/>
+        </g>
+        <g class="spin">
+          <path d="M370 90V120M370 580V610M110 350H140M600 350H630" stroke="#e5d8ff" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <path d="M475 185L540 120" stroke="#fff" stroke-width="3" opacity=".7"/>
+        <circle cx="540" cy="120" r="9" fill="#c6a5ff"/>
+      </svg>
+    </div>
+  </article>
+
+  <!-- PODRABOTKA -->
+  <article class="project work">
+    <div class="project-content reveal">
+      <div class="project-number">04 / OPPORTUNITY</div>
+      <h3>ПОДРАБОТКА<br>.МСК</h3>
+      <div class="project-subtitle">Время — тоже ресурс.</div>
+      <p class="project-desc">
+        Пространство возможностей для тех, кто хочет находить новые занятия и дополнительный заработок. Свободный график — свободный выбор.
+      </p>
+      <div class="project-meta"><span>LOCAL</span><span>OPPORTUNITY</span></div>
+      <a class="project-link" href="#"><span>Explore project</span><i>↗</i></a>
+    </div>
+    <div class="project-visual">
+      <svg viewBox="0 0 700 700" fill="none">
+        <g class="float">
+          <path d="M120 500L350 120L580 500H120Z" stroke="#7be8ff" stroke-width="2" opacity=".4"/>
+          <path d="M210 450L350 220L490 450H210Z" fill="#7be8ff" opacity=".08"/>
+          <path d="M230 390L430 190" stroke="#7be8ff" stroke-width="28" stroke-linecap="round"/>
+          <path d="M360 190H430V260" stroke="#d9f9ff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="350" cy="350" r="230" stroke="#7be8ff" stroke-width="1" stroke-dasharray="3 15"/>
+        </g>
+        <circle cx="350" cy="350" r="13" fill="#7be8ff" class="pulse"/>
+      </svg>
+    </div>
+  </article>
+
+  <!-- LESNOE -->
+  <article class="project lesnoe">
+    <div class="project-content reveal">
+      <div class="project-number">05 / LOCAL CULTURE</div>
+      <h3>ЛЕСНОЕ<br>· АФИША</h3>
+      <div class="project-subtitle">У города есть своя жизнь.</div>
+      <p class="project-desc">
+        Локальная точка притяжения для событий, встреч и открытий. Маленький мир рядом — гораздо интереснее, чем кажется.
+      </p>
+      <div class="project-meta"><span>COMMUNITY</span><span>EVENTS</span></div>
+      <a class="project-link" href="#"><span>Explore project</span><i>↗</i></a>
+    </div>
+    <div class="project-visual">
+      <svg viewBox="0 0 700 700" fill="none">
+        <g class="float">
+          <path d="M350 100L510 270L435 270L555 405H145L265 270H190L350 100Z" fill="#a4ffae" opacity=".12" stroke="#a4ffae" stroke-width="3"/>
+          <path d="M350 180V540M260 320L350 380L440 320M210 420L350 480L490 420" stroke="#a4ffae" stroke-width="4" opacity=".7"/>
+          <path d="M350 540V610" stroke="#a4ffae" stroke-width="18" stroke-linecap="round"/>
+          <circle cx="350" cy="350" r="240" stroke="#a4ffae" stroke-dasharray="2 14" opacity=".5"/>
+        </g>
+        <circle cx="490" cy="180" r="16" fill="#a4ffae" class="pulse"/>
+      </svg>
+    </div>
+  </article>
+
+  <!-- PEREKUR -->
+  <article class="project break">
+    <div class="project-content reveal">
+      <div class="project-number">06 / LIFESTYLE</div>
+      <h3>ПЕРЕКУР<span style="color:var(--accent)">+</span></h3>
+      <div class="project-subtitle">Пауза — тоже часть движения.</div>
+      <p class="project-desc">
+        Небольшой цифровой ритуал для перезагрузки. Иногда лучший способ двигаться дальше — на секунду остановиться.
+      </p>
+      <div class="project-meta"><span>UTILITY</span><span>LIFESTYLE</span></div>
+      <a class="project-link" href="#"><span>Explore project</span><i>↗</i></a>
+    </div>
+    <div class="project-visual">
+      <svg viewBox="0 0 700 700" fill="none">
+        <defs>
+          <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#ffd3e2"/><stop offset=".5" stop-color="#ff8eae"/><stop offset="1" stop-color="#813e62"/>
+          </linearGradient>
+        </defs>
+        <g class="float">
+          <path d="M350 115C470 110 570 220 565 350C560 485 460 570 350 580C230 590 130 480 135 350C140 220 230 120 350 115Z" fill="url(#pink)" opacity=".18" stroke="#ff8eae" stroke-width="2"/>
+          <path d="M350 190C440 190 500 260 500 350C500 440 430 500 350 500C260 500 200 430 200 350C200 260 260 190 350 190Z" stroke="#ff8eae" stroke-width="2" stroke-dasharray="8 12"/>
+          <path d="M290 355C310 300 390 300 410 355C430 410 370 455 330 420" stroke="#ffd3e2" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="350" cy="350" r="18" fill="#ff8eae"/>
+        </g>
+        <circle cx="530" cy="210" r="11" fill="#ff8eae" class="pulse"/>
+      </svg>
+    </div>
+  </article>
+
+  <!-- EX -->
+  <article class="project ex">
+    <div class="project-content reveal">
+      <div class="project-number">07 / EXPERIMENTAL ZONE</div>
+      <h3>EX.</h3>
+      <div class="project-subtitle">No rules. No labels. Just EX.</div>
+      <p class="project-desc">
+        Территория экспериментов. Здесь идеи не обязаны быть понятными с первого взгляда. Иногда именно так начинается что-то новое.
+      </p>
+      <div class="project-meta"><span>EXPERIMENT</span><span>UNDEFINED</span></div>
+      <a class="project-link" href="#"><span>Enter the unknown</span><i>↗</i></a>
+    </div>
+    <div class="project-visual">
+      <svg viewBox="0 0 700 700" fill="none">
+        <g class="float">
+          <path d="M170 170L530 530M530 170L170 530" stroke="#f1e4a0" stroke-width="70" stroke-linecap="round"/>
+          <path d="M170 170L530 530M530 170L170 530" stroke="#1d1b14" stroke-width="2" stroke-dasharray="8 15"/>
+          <circle cx="350" cy="350" r="255" stroke="#f1e4a0" stroke-width="1" stroke-dasharray="2 15"/>
+        </g>
+        <circle cx="350" cy="350" r="70" fill="#f1e4a0"/>
+        <circle cx="350" cy="350" r="15" fill="#1d1b14"/>
+      </svg>
+    </div>
+  </article>
+</section>
+
+<section class="music" id="sound">
+  <div class="music-orb">
+    <svg viewBox="0 0 600 600" fill="none">
+      <defs>
+        <radialGradient id="soundSphere">
+          <stop stop-color="#f0e6ff"/>
+          <stop offset=".2" stop-color="#c5a5ff"/>
+          <stop offset=".55" stop-color="#6f42b8"/>
+          <stop offset="1" stop-color="#171020"/>
+        </radialGradient>
+      </defs>
+      <g class="spin">
+        <ellipse cx="300" cy="300" rx="275" ry="100" stroke="#b89aff" stroke-width="2" transform="rotate(-35 300 300)"/>
+        <ellipse cx="300" cy="300" rx="245" ry="145" stroke="#fff" stroke-width="1" opacity=".5" transform="rotate(55 300 300)"/>
+      </g>
+      <circle cx="300" cy="300" r="170" fill="url(#soundSphere)"/>
+      <circle cx="300" cy="300" r="125" stroke="#e7d8ff" opacity=".4"/>
+      <circle cx="300" cy="300" r="90" stroke="#e7d8ff" opacity=".5"/>
+      <path d="M175 300H425M300 175V425" stroke="#fff" opacity=".2"/>
+      <circle cx="430" cy="180" r="10" fill="#fff"/>
+      <circle cx="155" cy="420" r="7" fill="#c6a5ff"/>
+    </svg>
+  </div>
+  <div class="music-content reveal">
+    <div class="eyebrow">03 / Beyond the visuals</div>
+    <h2>FEEL<br>THE <span>FREQ.</span></h2>
+    <p class="music-description">
+      У каждой вселенной есть свой саундтрек. Музыкальные эксперименты, авторские релизы и звуковая эстетика ONEDOPEA.
+    </p>
+    <div class="wave-bars" aria-hidden="true">
+      <i style="--h:20px;--d:.6s"></i><i style="--h:38px;--d:.8s"></i>
+      <i style="--h:25px;--d:.5s"></i><i style="--h:48px;--d:.9s"></i>
+      <i style="--h:32px;--d:.7s"></i><i style="--h:53px;--d:.5s"></i>
+      <i style="--h:23px;--d:.8s"></i><i style="--h:42px;--d:.6s"></i>
+      <i style="--h:30px;--d:.9s"></i><i style="--h:50px;--d:.7s"></i>
+      <i style="--h:18px;--d:.5s"></i><i style="--h:39px;--d:.8s"></i>
+      <i style="--h:27px;--d:.6s"></i><i style="--h:47px;--d:.9s"></i>
+      <i style="--h:33px;--d:.5s"></i><i style="--h:22px;--d:.7s"></i>
+    </div>
+    <a class="music-link" href="#">Discover the sound ↗</a>
+  </div>
+</section>
+
+<section class="manifesto reveal">
+  <svg class="manifesto-orbit" viewBox="0 0 500 500" fill="none">
+    <circle cx="250" cy="250" r="210" stroke="#c8ff36" stroke-width="1"/>
+    <ellipse cx="250" cy="250" rx="230" ry="75" stroke="#c8ff36" transform="rotate(45 250 250)"/>
+    <ellipse cx="250" cy="250" rx="230" ry="75" stroke="#c8ff36" transform="rotate(-45 250 250)"/>
+    <circle cx="250" cy="250" r="80" stroke="#c8ff36"/>
+  </svg>
+  <div class="eyebrow">04 / The manifesto</div>
+  <h2>
+    THINK<br>
+    <span>DIFFERENT.</span><br>
+    BUILD<br>
+    SOMETHING<br>
+    <span>UNEXPECTED.</span>
+  </h2>
+  <p class="manifesto-note">
+    Не жди идеального момента. Не спрашивай разрешения у шаблонов. Придумывай. Собирай. Запускай. Меняй правила, если они мешают.
+  </p>
+</section>
+
+</main>
+
+<footer id="contact">
+  <div class="footer-top">
+    <div>
+      <div class="eyebrow">The universe is open</div>
+      <div class="footer-title">STAY<br><span>DOPE.</span></div>
+    </div>
+    <div class="footer-contact">
+      <span>Have an idea?</span>
+      <!-- Замени адрес на свой -->
+      <a href="mailto:hello@onedopea.com">hello@onedopea.com ↗</a>
+      <a href="#top">Back to the beginning ↑</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© ONEDOPEA 2026</span>
+    <span>ONE MIND. INFINITE DOPE. ZERO LIMITS.</span>
+    <span>MADE OUTSIDE THE BOX</span>
+  </div>
+</footer>
+
+<script>
+/* Scroll progress */
+const progress = document.querySelector("#progress");
+
+function updateProgress() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const value = max > 0 ? window.scrollY / max * 100 : 0;
+  progress.style.width = value + "%";
+}
+window.addEventListener("scroll", updateProgress, { passive: true });
+updateProgress();
+
+/* Custom cursor */
+const cursor = document.querySelector(".cursor");
+const ring = document.querySelector(".cursor-ring");
+
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+let ringX = mouseX;
+let ringY = mouseY;
+
+window.addEventListener("mousemove", e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursor.style.left = mouseX + "px";
+  cursor.style.top = mouseY + "px";
+});
+
+function animateCursor() {
+  ringX += (mouseX - ringX) * .14;
+  ringY += (mouseY - ringY) * .14;
+  ring.style.left = ringX + "px";
+  ring.style.top = ringY + "px";
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+/* Reveal on scroll */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: .12 });
+
+document.querySelectorAll(".reveal, .project-content").forEach(el => {
+  observer.observe(el);
+});
+
+/* Gentle hero parallax */
+const heroArt = document.querySelector("#heroArt");
+
+window.addEventListener("mousemove", e => {
+  if (window.innerWidth < 800) return;
+  const x = (e.clientX / window.innerWidth - .5) * 18;
+  const y = (e.clientY / window.innerHeight - .5) * 18;
+  heroArt.style.marginLeft = x + "px";
+  heroArt.style.marginTop = y + "px";
+});
+
+/* Magnetic feel for project links */
+document.querySelectorAll(".project-link").forEach(link => {
+  link.addEventListener("mousemove", e => {
+    const rect = link.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    link.style.transform = `translate(${x * .08}px, ${y * .08}px)`;
+  });
+  link.addEventListener("mouseleave", () => {
+    link.style.transform = "translate(0,0)";
+  });
+});
+
+/* Smooth anchor navigation */
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", e => {
+    const target = document.querySelector(link.getAttribute("href"));
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: "smooth" });
+  });
+});
+</script>
+</body>
+</html>

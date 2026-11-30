@@ -865,7 +865,7 @@ export function mountCapsulesEngine({
                 const pal = which === 'red'
                     ? { panel: { r: 0.04, g: 0.14, b: 0.08, a: 1 }, chip: { r: 0.29, g: 0.86, b: 0.5, a: 1 }, dot: { r: 0.49, g: 0.98, b: 0.64, a: 1 }, line: { r: 0.62, g: 0.95, b: 0.72, a: 1 } }
                     : which === 'silver'
-                        ? { panel: { r: 0.067, g: 0.075, b: 0.094, a: 1 }, chip: { r: 0.77, g: 1, b: 0.22, a: 1 }, dot: { r: 0.65, g: 0.54, b: 1, a: 1 }, line: { r: 0.95, g: 0.95, b: 0.94, a: 1 } }
+                        ? { panel: { r: 0.035, g: 0.035, b: 0.035, a: 1 }, chip: { r: 0.77, g: 1, b: 0.22, a: 1 }, dot: { r: 0.65, g: 0.54, b: 1, a: 1 }, line: { r: 0.95, g: 0.95, b: 0.94, a: 1 } }
                         : { panel: { r: 1, g: 1, b: 1, a: 1 }, chip: { r: 0.55, g: 0.6, b: 0.95, a: 1 }, dot: { r: 0.49, g: 0.6, b: 0.92, a: 1 }, line: { r: 0.4, g: 0.46, b: 0.6, a: 1 } };
                 const slots = [];
 
@@ -966,7 +966,7 @@ export function mountCapsulesEngine({
                 const pal = which === 'red'
                     ? { panel: { r: 0.04, g: 0.14, b: 0.08, a: 1 }, dot: { r: 0.49, g: 0.98, b: 0.64, a: 1 }, line: { r: 0.62, g: 0.95, b: 0.72, a: 1 } }
                     : which === 'silver'
-                        ? { panel: { r: 0.067, g: 0.075, b: 0.094, a: 1 }, dot: { r: 0.65, g: 0.54, b: 1, a: 1 }, line: { r: 0.95, g: 0.95, b: 0.94, a: 1 } }
+                        ? { panel: { r: 0.035, g: 0.035, b: 0.035, a: 1 }, dot: { r: 0.65, g: 0.54, b: 1, a: 1 }, line: { r: 0.95, g: 0.95, b: 0.94, a: 1 } }
                         : { panel: { r: 1, g: 1, b: 1, a: 1 }, dot: { r: 0.49, g: 0.6, b: 0.92, a: 1 }, line: { r: 0.4, g: 0.46, b: 0.6, a: 1 } };
                 const slots = [];
                 const cx = window.innerWidth / 2;
