@@ -14,7 +14,6 @@ export default function V3Experience({ posts: initialPosts }) {
   const [visibleStage, setVisibleStage] = useState('default');
   const [pillsHidden, setPillsHidden] = useState(false);
   const [dopeScrolled, setDopeScrolled] = useState(false);
-  const [universeScrolled, setUniverseScrolled] = useState(false);
   const [fallbackMode, setFallbackMode] = useState(false);
   const [posts, setPosts] = useState(initialPosts);
 
@@ -46,7 +45,6 @@ export default function V3Experience({ posts: initialPosts }) {
             if (active) {
               setVisibleStage(nextStage);
               if (nextStage !== 'blue') setDopeScrolled(false);
-              if (nextStage !== 'silver') setUniverseScrolled(false);
             }
           },
           onPillsHiddenChange: (hidden) => {
@@ -61,7 +59,7 @@ export default function V3Experience({ posts: initialPosts }) {
         // Поддержка прямых ссылок (?style=matrix | ?style=dope | ?style=universe | #project-id)
         const params = new URLSearchParams(window.location.search);
         const forced = params.get('style');
-        const universeHashes = ['#universe', '#projects', '#music', '#sound', '#terminal-section', '#about'];
+        const universeHashes = ['#universe', '#projects', '#music', '#sound', '#about', '#contact'];
         if (forced === 'matrix' || forced === 'one' || forced === 'red') {
           engine.openImmediate('red');
         } else if (forced === 'dope' || forced === 'feed' || forced === 'antigravity' || forced === 'blue') {
@@ -91,16 +89,6 @@ export default function V3Experience({ posts: initialPosts }) {
     };
     dopeEl.addEventListener('scroll', onScroll, { passive: true });
     return () => dopeEl.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const universeEl = pageUniverseRef.current;
-    if (!universeEl) return;
-    const onScroll = () => {
-      setUniverseScrolled(universeEl.scrollTop > 120);
-    };
-    universeEl.addEventListener('scroll', onScroll, { passive: true });
-    return () => universeEl.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
@@ -282,17 +270,6 @@ export default function V3Experience({ posts: initialPosts }) {
         className={`dope-floating-pills-btn${showDope && dopeScrolled ? ' is-shown' : ''}`}
         onClick={handleBackToPills}
         tabIndex={showDope && dopeScrolled ? 0 : -1}
-      >
-        <i className="pills-mini-icon" aria-hidden="true" />
-        <span>К пилюлям</span>
-      </button>
-
-      {/* Плавающая кнопка «К пилюлям» при прокрутке тёмной вселенной */}
-      <button
-        type="button"
-        className={`dope-floating-pills-btn universe-floating-pills-btn${showUniverse && universeScrolled ? ' is-shown' : ''}`}
-        onClick={handleBackToPills}
-        tabIndex={showUniverse && universeScrolled ? 0 : -1}
       >
         <i className="pills-mini-icon" aria-hidden="true" />
         <span>К пилюлям</span>
