@@ -188,11 +188,11 @@ body:before{content:"";position:fixed;z-index:-3;inset:0;pointer-events:none;bac
 /* Таймер на главном экране */
 #since-timer{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:36;pointer-events:none;user-select:none;transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
 #since-timer.is-hidden{opacity:0;transform:translateX(-50%) translateY(-16px)}
- .since-grid{display:flex;align-items:flex-start;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;--digit-width:40px;--digit-height:70px;--digit-size:60px}
+.since-grid{display:flex;align-items:flex-start;padding:18px 20px 16px;background:#111;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;--digit-width:40px;--digit-height:70px;--digit-size:60px}
 .since-group{display:flex;align-items:flex-start}
 .since-unit{display:flex;flex-direction:column;align-items:center;gap:8px}
 .since-digits{display:flex;gap:5px}
-.since-digit,.since-nanos{position:relative;display:block;width:var(--digit-width);height:var(--digit-height);border:1px solid #383840;border-radius:8px;background:linear-gradient(#24242a 0%,#212127 49%,#1b1b21 50%,#1e1e24 100%);color:#e2e2e5;font-size:var(--digit-size);font-weight:400;line-height:var(--digit-height);text-align:center;perspective:300px}
+.since-digit,.since-nanos{position:relative;display:block;width:var(--digit-width);height:var(--digit-height);border:1px solid #383840;border-radius:8px;background:linear-gradient(#24242a 0%,#212127 49%,#1b1b21 50%,#1e1e24 100%);color:#e1e1e1;font-size:var(--digit-size);font-weight:400;line-height:var(--digit-height);text-align:center;perspective:300px}
 .since-digit:after,.since-nanos:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(0,0,0,.3);pointer-events:none}
 .since-digit-face{display:block;overflow:hidden;border-radius:inherit}
 .since-flip{position:absolute;inset:0;pointer-events:none}
@@ -203,10 +203,10 @@ body:before{content:"";position:fixed;z-index:-3;inset:0;pointer-events:none;bac
 .since-flip-bottom span{transform:translateY(-50%)}
 @keyframes sinceFlipTop{to{transform:rotateX(-90deg)}}
 @keyframes sinceFlipBottom{to{transform:rotateX(0deg)}}
-.since-colon{color:#e2e2e5;font-size:var(--digit-size);line-height:var(--digit-height);margin:0 2px}
+.since-colon{display:block;width:15px;color:#e1e1e1;font-size:var(--digit-size);line-height:calc(var(--digit-height) - 10px);text-align:center}
 .since-nanos{width:auto;min-width:100px;padding:0 5px;font-family:ui-monospace,monospace;font-size:16px;letter-spacing:-.06em}
-.since-unit-label{color:#92929a;font-size:12px;line-height:1}
-@media(max-width:700px){#since-timer{top:calc(12px + env(safe-area-inset-top,0px))}.since-grid{--digit-width:clamp(20px,6vw,40px);--digit-height:clamp(38px,10.5vw,70px);--digit-size:clamp(30px,9vw,60px)}.since-digit,.since-nanos{border-radius:6px}.since-digits{gap:2px}.since-colon{margin:0 1px}.since-unit{gap:6px}.since-unit-label{font-size:clamp(8px,2vw,11px)}.since-nanos{min-width:0;padding:0 3px;font-size:clamp(9px,2.7vw,16px)}}
+.since-unit-label{color:#888;font-size:12px;line-height:1}
+@media(max-width:700px){#since-timer{top:calc(12px + env(safe-area-inset-top,0px))}.since-grid{padding:12px 8px 10px;--digit-width:clamp(14px,5vw,40px);--digit-height:clamp(30px,9vw,70px);--digit-size:clamp(24px,7.8vw,60px)}.since-digit,.since-nanos{border-radius:6px}.since-digits{gap:2px}.since-colon{width:clamp(7px,2.5vw,15px)}.since-unit{gap:6px}.since-unit-label{font-size:clamp(8px,2vw,11px)}.since-nanos{min-width:0;padding:0 3px;font-size:clamp(9px,2.7vw,16px)}}
 @media(prefers-reduced-motion:reduce){.since-flip{display:none}}
 
 /* ===== Серебристая пилюля: тёмная вселенная ONEDOPEA Interactive Universe ===== */
