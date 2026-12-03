@@ -185,25 +185,18 @@ body:before{content:"";position:fixed;z-index:-3;inset:0;pointer-events:none;bac
 .one-link{padding:10px 16px;border-radius:999px;color:#04150b;background:#7dfba4;font-size:11px;font-weight:700}
 .one-link.ghost{color:#bfffd4;background:rgba(8,32,18,.6)}
 
-/* Живой таймер «с 16 ноября 2026» на главном экране с пилюлями */
-#since-timer{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:36;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;user-select:none;transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1);animation:sinceTimerIn .9s cubic-bezier(.22,1,.36,1) backwards .35s}
+/* Таймер на главном экране */
+#since-timer{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:36;pointer-events:none;user-select:none;transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
 #since-timer.is-hidden{opacity:0;transform:translateX(-50%) translateY(-16px)}
-@keyframes sinceTimerIn{from{opacity:0;transform:translateX(-50%) translateY(-18px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-.since-pill{display:flex;align-items:center;gap:12px;padding:9px 16px;border:1px solid rgba(255,255,255,.95);border-radius:999px;background:rgba(255,255,255,.72);box-shadow:0 10px 30px rgba(67,88,137,.14),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:sinceFloat 6s ease-in-out infinite}
-@keyframes sinceFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.since-cap{position:relative;flex:0 0 auto;width:22px;height:11px;border-radius:999px;background:linear-gradient(90deg,#ef4444 50%,#3b82f6 50%);box-shadow:0 2px 8px rgba(59,130,246,.35);transform:rotate(-24deg);animation:sinceCapWiggle 4.5s ease-in-out infinite}
-.since-cap:after{content:"";position:absolute;left:3px;top:2px;width:7px;height:3px;border-radius:999px;background:rgba(255,255,255,.65)}
-@keyframes sinceCapWiggle{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(-8deg) translateY(-1px)}}
-.since-grid{display:flex;align-items:baseline;gap:5px;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
-.since-unit{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
-.since-digits{display:inline-flex;align-items:baseline;color:#2b3a55;font-size:16px;font-weight:700;line-height:1;letter-spacing:.02em}
-.since-num{display:inline-block;min-width:2ch;text-align:center}
-.since-fraction{display:inline-block;min-width:3ch;color:#6d88df;font-size:11px;font-weight:700}
-.since-unit i{font-style:normal;color:#8a96ac;font-size:7px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-family:'DM Sans',Inter,system-ui,sans-serif}
-.since-colon{color:#9aa7bf;font-size:13px;font-weight:700;line-height:1;transform:translateY(-4px);animation:sinceColonBlink 1s steps(1) infinite}
-@keyframes sinceColonBlink{0%,100%{opacity:1}50%{opacity:.25}}
-.since-label{color:#7c89a0;font-size:8.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,255,255,.8)}
-@media(max-width:700px){#since-timer{top:calc(12px + env(safe-area-inset-top,0px))}.since-pill{gap:9px;padding:8px 13px}.since-cap{width:18px;height:9px}.since-digits{font-size:14px}.since-fraction{font-size:10px}.since-grid{gap:4px}.since-label{font-size:7.5px;letter-spacing:.18em}}
+.since-grid{display:flex;align-items:flex-start;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums}
+.since-group{display:flex;align-items:flex-start}
+.since-unit{display:flex;flex-direction:column;align-items:center;gap:8px}
+.since-digits{display:flex;gap:5px}
+.since-digit{position:relative;display:grid;place-items:center;width:40px;height:70px;border:1px solid #383840;border-radius:8px;background:linear-gradient(#24242a 0%,#212127 49%,#1b1b21 50%,#1e1e24 100%);color:#e2e2e5;font-size:60px;font-weight:400;line-height:1;overflow:hidden}
+.since-digit:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(0,0,0,.22)}
+.since-colon{color:#e2e2e5;font-size:60px;line-height:70px;margin:0 2px}
+.since-unit-label{color:#92929a;font-size:12px;line-height:1}
+@media(max-width:700px){#since-timer{top:calc(12px + env(safe-area-inset-top,0px))}.since-digit{width:clamp(23px,10vw,40px);height:clamp(42px,17vw,70px);font-size:clamp(34px,14vw,60px);border-radius:6px}.since-digits{gap:3px}.since-colon{font-size:clamp(34px,14vw,60px);line-height:clamp(42px,17vw,70px);margin:0 1px}.since-unit{gap:6px}.since-unit-label{font-size:11px}}
 
 /* ===== Серебристая пилюля: тёмная вселенная ONEDOPEA Interactive Universe ===== */
 .capsules-world.theme-silver{background-color:#090909}

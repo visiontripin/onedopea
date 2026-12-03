@@ -380,7 +380,7 @@ export default function AudioPost({ post }) {
           </>
         )}
         <span className="cover-label">
-          {tracks.length > 1 ? `ONE DOPE • ${tracks.length} РЕЛИЗА` : 'ONEDOPEA • AUDIO'}
+          {post.albumTitle ? `ONE DOPE • ${post.albumTitle}` : tracks.length > 1 ? `ONE DOPE • ${tracks.length} ТРЕКОВ` : 'ONEDOPEA • AUDIO'}
         </span>
       </div>
 
@@ -421,8 +421,11 @@ export default function AudioPost({ post }) {
         onSeek={usesSoundCloud ? seekSoundCloud : undefined}
       />
 
+      {post.albumUrl && (
+        <div className="sc-link-row"><span>{post.albumTitle}</span><a href={post.albumUrl} target="_blank" rel="noreferrer">Открыть EP на SoundCloud ↗</a></div>
+      )}
       {tracks.length > 1 ? (
-        <div className="audio-tracklist" role="list" aria-label="Список релизов">
+        <div className="audio-tracklist" role="list" aria-label="Список треков">
           {tracks.map((track, idx) => {
             const isCurrent = idx === activeIndex;
             const isTrackPlaying = isCurrent && playing;
