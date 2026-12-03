@@ -188,25 +188,25 @@ body:before{content:"";position:fixed;z-index:-3;inset:0;pointer-events:none;bac
 /* Таймер на главном экране */
 #since-timer{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:36;pointer-events:none;user-select:none;transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1)}
 #since-timer.is-hidden{opacity:0;transform:translateX(-50%) translateY(-16px)}
-.since-grid{display:flex;align-items:flex-start;padding:18px 20px 16px;background:#111;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;--digit-width:40px;--digit-height:70px;--digit-size:60px}
-.since-group{display:flex;align-items:flex-start}
-.since-unit{display:flex;flex-direction:column;align-items:center;gap:8px}
-.since-digits{display:flex;gap:5px}
-.since-digit,.since-nanos{position:relative;display:block;width:var(--digit-width);height:var(--digit-height);border:1px solid #383840;border-radius:8px;background:linear-gradient(#24242a 0%,#212127 49%,#1b1b21 50%,#1e1e24 100%);color:#e1e1e1;font-size:var(--digit-size);font-weight:400;line-height:var(--digit-height);text-align:center;perspective:300px}
-.since-digit:after,.since-nanos:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(0,0,0,.3);pointer-events:none}
-.since-digit-face{display:block;overflow:hidden;border-radius:inherit}
-.since-flip{position:absolute;inset:0;pointer-events:none}
-.since-flip-top,.since-flip-bottom{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;background:#222228}
-.since-flip-top{top:0;border-radius:7px 7px 0 0;transform-origin:bottom;animation:sinceFlipTop .28s ease-in forwards}
-.since-flip-bottom{bottom:0;border-radius:0 0 7px 7px;transform-origin:top;transform:rotateX(90deg);animation:sinceFlipBottom .28s ease-out .28s forwards}
-.since-flip-top span,.since-flip-bottom span{display:block;height:var(--digit-height);line-height:var(--digit-height)}
-.since-flip-bottom span{transform:translateY(-50%)}
+/* Светлые перекидные табло, как у механических часов. */
+.since-grid{display:flex;justify-content:center;gap:10px;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;--digit-width:48px;--digit-height:82px;--digit-size:64px}
+.since-unit{display:flex;flex-direction:column;align-items:center;gap:5px}
+.since-digits{display:flex;gap:3px}
+.since-digit{position:relative;display:block;width:var(--digit-width);height:var(--digit-height);color:#303030;font-size:var(--digit-size);font-weight:400;line-height:var(--digit-height);text-align:center;border:1px solid #aaa;border-radius:8px;background:#e8e8e8;box-shadow:0 2px 3px #0006,0 0 3px #0003;perspective:400px}
+.since-half{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden}
+.since-half span{display:block;height:var(--digit-height);line-height:var(--digit-height)}
+.since-half-top{top:0;border-radius:7px 7px 0 0;background:linear-gradient(#eee,#d4d4d4);border-bottom:1px solid #aaa}
+.since-half-bottom{bottom:0;border-radius:0 0 7px 7px;background:linear-gradient(#f5f5f5,#e4e4e4)}
+.since-half-bottom span{transform:translateY(-50%)}
+.since-flip{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d}
+.since-old-bottom{animation:sinceOldBottom .25s step-end forwards}
+.since-flip-top{transform-origin:center bottom;animation:sinceFlipTop .25s ease-in forwards}
+.since-flip-bottom{transform-origin:center top;transform:rotateX(90deg);animation:sinceFlipBottom .25s ease-out .25s forwards}
+@keyframes sinceOldBottom{to{visibility:hidden}}
 @keyframes sinceFlipTop{to{transform:rotateX(-90deg)}}
 @keyframes sinceFlipBottom{to{transform:rotateX(0deg)}}
-.since-colon{display:block;width:15px;color:#e1e1e1;font-size:var(--digit-size);line-height:calc(var(--digit-height) - 10px);text-align:center}
-.since-nanos{width:auto;min-width:100px;padding:0 5px;font-family:ui-monospace,monospace;font-size:16px;letter-spacing:-.06em}
-.since-unit-label{color:#888;font-size:12px;line-height:1}
-@media(max-width:700px){#since-timer{top:calc(12px + env(safe-area-inset-top,0px))}.since-grid{padding:12px 8px 10px;--digit-width:clamp(14px,5vw,40px);--digit-height:clamp(30px,9vw,70px);--digit-size:clamp(24px,7.8vw,60px)}.since-digit,.since-nanos{border-radius:6px}.since-digits{gap:2px}.since-colon{width:clamp(7px,2.5vw,15px)}.since-unit{gap:6px}.since-unit-label{font-size:clamp(8px,2vw,11px)}.since-nanos{min-width:0;padding:0 3px;font-size:clamp(9px,2.7vw,16px)}}
+.since-unit-label{color:#333;font-family:Arial,sans-serif;font-stretch:condensed;font-size:12px;font-weight:800;line-height:1;text-transform:uppercase}
+@media(max-width:700px){#since-timer{top:calc(12px + env(safe-area-inset-top,0px))}.since-grid{gap:clamp(4px,2vw,10px);--digit-width:clamp(20px,9vw,48px);--digit-height:clamp(36px,15vw,82px);--digit-size:clamp(28px,11.5vw,64px)}.since-digits{gap:2px}.since-unit-label{font-size:clamp(9px,2.5vw,12px)}}
 @media(prefers-reduced-motion:reduce){.since-flip{display:none}}
 
 /* ===== Серебристая пилюля: тёмная вселенная ONEDOPEA Interactive Universe ===== */
