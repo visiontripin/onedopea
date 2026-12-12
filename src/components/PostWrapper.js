@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import AsciiCatAvatar from './AsciiCatAvatar';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const resolveHref = (raw) => (raw && raw.startsWith('/') ? `${basePath}${raw}` : raw);
@@ -16,7 +17,7 @@ function Icon({ name }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export default function PostWrapper({ post, children }) {
+export default function PostWrapper({ post, children, active = true }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [reposted, setReposted] = useState(false);
@@ -52,7 +53,9 @@ export default function PostWrapper({ post, children }) {
   return (
     <article className="post-card stage-item" id={post.id} ref={articleRef} data-frag="panel" data-visible={isVisible ? 'true' : 'false'}>
       <header className="post-head">
-        <a className="mini-avatar" href="#top" onClick={scrollDopeTop} data-frag="dot" aria-label="Профиль ONEDOPEA">O</a>
+        <a className="mini-avatar" href="#top" onClick={scrollDopeTop} data-frag="dot" aria-label="Профиль ONEDOPEA">
+          <AsciiCatAvatar mini active={active && isVisible} />
+        </a>
         <div className="post-author" data-frag="lines"><strong>{post.author}</strong><span>{post.date}</span></div>
         <button className="more-button" aria-label="Другие действия">•••</button>
       </header>

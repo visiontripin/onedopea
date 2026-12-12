@@ -18,7 +18,7 @@ function PostMedia({ post }) {
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
-export default function Feed({ onChooseStyle, posts = demoPosts }) {
+export default function Feed({ onChooseStyle, posts = demoPosts, active = true }) {
   const [count, setCount] = useState(4);
   const sentinel = useRef(null);
   const projectsCount = posts.filter((post) => post.featuredProject).length || 7;
@@ -59,10 +59,11 @@ export default function Feed({ onChooseStyle, posts = demoPosts }) {
         postsCount={posts.length}
         projectsCount={projectsCount}
         onChooseStyle={onChooseStyle}
+        active={active}
       />
       <section className="feed-column" aria-label="Лента публикаций">
         {posts.slice(0, count).map((post) => (
-          <PostWrapper post={post} key={post.id}>
+          <PostWrapper post={post} key={post.id} active={active}>
             <PostMedia post={post} />
           </PostWrapper>
         ))}
