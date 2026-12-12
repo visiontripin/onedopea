@@ -1,3 +1,3 @@
 :HL["/onedopea/_next/static/chunks/0xxfu423rk40w.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"3JP1m-YtaUejciitvNVnN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"GiXO2lhgi92hOD5B8gMrS","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
