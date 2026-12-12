@@ -280,7 +280,7 @@ export default function UniversePage({ active = false, onBackToPills, onMatrix, 
       <div className="u-noise" aria-hidden="true" />
 
       <header className="u-header">
-        <button type="button" className="u-logo" onClick={onBackToPills} title="К пилюлям" data-frag="chip">
+        <button type="button" className="u-logo" onClick={onBackToPills} title="мяу" data-frag="chip">
           ONE<span>DOPEA</span>
         </button>
         <nav className="u-nav" aria-label="Разделы вселенной">
@@ -293,7 +293,7 @@ export default function UniversePage({ active = false, onBackToPills, onMatrix, 
           <span className="u-nav-label" data-frag="lines">Independent universe®</span>
           <div className="u-world-actions">
             <button type="button" className="u-world-btn u-pills-btn" onClick={onBackToPills} data-frag="chip">
-              <i className="pills-mini-icon" aria-hidden="true" /><span>К пилюлям</span>
+              <i className="pills-mini-icon" aria-hidden="true" /><span>мяу</span>
             </button>
             <button type="button" className="u-world-btn" onClick={onMatrix} data-frag="chip">↶ One</button>
             <button type="button" className="u-world-btn" onClick={onDope} data-frag="chip">✦ Dope</button>

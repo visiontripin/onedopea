@@ -351,3 +351,6 @@ body:before{content:"";position:fixed;z-index:-3;inset:0;pointer-events:none;bac
 @media(max-width:520px){.u-nav a:not(:last-child){display:none}.u-hero-topline{font-size:8px}.u-hero-title{font-size:18vw}.u-hero-index{margin-top:20px}.u-section-heading{flex-direction:column;align-items:start;gap:20px}.u-project{margin:0 9px 12px;border-radius:3px;min-height:700px}.u-project h3{font-size:15vw}.u-project-desc{font-size:12px}.u-footer-bottom{flex-direction:column;gap:12px}.u-nav-label{display:none}}
 @media(max-width:520px){.u-nav::after{content:"MENU";font:9px var(--u-mono);color:var(--u-lime);letter-spacing:.12em}}
 @media(prefers-reduced-motion:reduce){.u-root *,.u-root *:before,.u-root *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.u-reveal{opacity:1;transform:none}}
+
+/* Full-screen ASCII flood transition: glyph density becomes the destination color. */
+.pill-transition{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;pointer-events:none;contain:strict}

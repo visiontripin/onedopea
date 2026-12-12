@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Feed from './Feed';
 import SinceTimer from './SinceTimer';
+import PillTransition from './PillTransition';
 import UniversePage from './UniversePage';
 import { createClient } from '@/lib/supabase/client';
 import { ensureThreeLoaded, mountCapsulesEngine, SEGMENT_CONFIG } from '@/lib/capsules-engine';
@@ -15,6 +16,7 @@ export default function V3Experience({ posts: initialPosts }) {
   const [pillsHidden, setPillsHidden] = useState(false);
   const [dopeScrolled, setDopeScrolled] = useState(false);
   const [fallbackMode, setFallbackMode] = useState(false);
+  const [pillTransition, setPillTransition] = useState(null);
   const [posts, setPosts] = useState(initialPosts);
 
   const webglRef = useRef(null);
@@ -52,6 +54,9 @@ export default function V3Experience({ posts: initialPosts }) {
           },
           onWebGLFallback: () => {
             if (active) setFallbackMode(true);
+          },
+          onPillTransition: (theme, origin) => {
+            if (active) setPillTransition({ theme, origin, key: Date.now() });
           },
         });
         engineRef.current = engine;
@@ -139,10 +144,15 @@ export default function V3Experience({ posts: initialPosts }) {
     }
   }
 
+  function startFallbackTransition(theme) {
+    setPillTransition({ theme, origin: null, key: Date.now() });
+  }
+
   function handleSwitchToRed() {
     setPillsHidden(false);
     if (engineRef.current) engineRef.current.switchToRed();
     else {
+      startFallbackTransition('red');
       setWorldTheme('red');
       setVisibleStage('red');
     }
@@ -152,6 +162,7 @@ export default function V3Experience({ posts: initialPosts }) {
     setPillsHidden(false);
     if (engineRef.current) engineRef.current.switchToBlue();
     else {
+      startFallbackTransition('blue');
       setWorldTheme('blue');
       setVisibleStage('blue');
     }
@@ -161,6 +172,7 @@ export default function V3Experience({ posts: initialPosts }) {
     setPillsHidden(false);
     if (engineRef.current) engineRef.current.switchToSilver();
     else {
+      startFallbackTransition('silver');
       setWorldTheme('silver');
       setVisibleStage('silver');
     }
@@ -186,7 +198,7 @@ export default function V3Experience({ posts: initialPosts }) {
         <div className="one-topbar stage-item">
           <button type="button" className="one-nav-btn one-pills-btn" onClick={handleBackToPills} data-frag="chip">
             <i className="pills-mini-icon" aria-hidden="true" />
-            <span>К пилюлям</span>
+            <span>мяу</span>
           </button>
           <button type="button" className="one-nav-btn" onClick={handleSwitchToBlue} data-frag="chip">
             ✦ Dope
@@ -272,8 +284,10 @@ export default function V3Experience({ posts: initialPosts }) {
         tabIndex={showDope && dopeScrolled ? 0 : -1}
       >
         <i className="pills-mini-icon" aria-hidden="true" />
-        <span>К пилюлям</span>
+        <span>мяу</span>
       </button>
+
+      {pillTransition && <PillTransition key={pillTransition.key} theme={pillTransition.theme} origin={pillTransition.origin} onComplete={() => setPillTransition(null)} />}
 
       {/* 4. Слой 3D-капсул и надпись «Выбирай!» */}
       <div
@@ -282,15 +296,15 @@ export default function V3Experience({ posts: initialPosts }) {
         className={hidePills ? 'pills-hidden' : ''}
       />
 
-      <div id="v3-fallback" className={`${fallbackMode ? 'show' : ''}${showOne || showDope ? ' page-open' : ''}`}>
+      <div id="v3-fallback" className={`${fallbackMode ? 'show' : ''}${showOne || showDope || showUniverse ? ' page-open' : ''}`}>
         <div className="v3-fb-grid">
-          <button type="button" className="v3-fb-pill" onClick={handleSwitchToRed} aria-label="Красная капсула">
+          <button type="button" className="v3-fb-pill" onClick={handleSwitchToSilver} aria-label="Красная капсула">
             <span className="v3-fb-cap red" />
           </button>
           <button type="button" className="v3-fb-pill" onClick={handleSwitchToBlue} aria-label="Синяя капсула">
             <span className="v3-fb-cap blue" />
           </button>
-          <button type="button" className="v3-fb-pill" onClick={handleSwitchToSilver} aria-label="Серебристая капсула">
+          <button type="button" className="v3-fb-pill" onClick={handleSwitchToRed} aria-label="Серебристая капсула">
             <span className="v3-fb-cap silver" />
           </button>
         </div>
