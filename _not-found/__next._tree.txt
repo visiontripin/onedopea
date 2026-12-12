@@ -1,4 +1,4 @@
 :HL["/onedopea/_next/static/chunks/0xxfu423rk40w.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"l_u_QGeI9A0EcFbO1H_AI","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"d5oiFinyetlSs7Xk8W3uf","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

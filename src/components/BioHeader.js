@@ -1,7 +1,5 @@
 'use client';
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-
 function pluralRu(n, one, few, many) {
   const abs = Math.abs(n) % 100;
   const n1 = abs % 10;
@@ -22,9 +20,7 @@ function scrollDopeTop(event) {
 export default function BioHeader({
   postsCount,
   projectsCount = 7,
-  onMatrix,
   onChooseStyle,
-  onUniverse,
 }) {
   return (
     <header className="bio-header stage-item" id="top">
@@ -37,15 +33,6 @@ export default function BioHeader({
           <button type="button" className="pills-back-btn" onClick={onChooseStyle} data-frag="chip">
             <i className="pills-mini-icon" aria-hidden="true" />
             <span>мяу</span>
-          </button>
-          <a className="admin-link" href={`${basePath}/admin/`} data-frag="chip">
-            Админ-панель
-          </a>
-          <button type="button" className="matrix-link" onClick={onMatrix} data-frag="chip">
-            <span>↶</span> One
-          </button>
-          <button type="button" className="universe-link" onClick={onUniverse} data-frag="chip">
-            <span>●</span> Universe
           </button>
         </div>
       </div>
