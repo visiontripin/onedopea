@@ -1,6 +1,5 @@
-import V3Experience from '@/components/V3Experience';
-import { demoPosts } from '@/data/posts';
+import { basePath } from '@/lib/site-path';
 
 export default function HomePage() {
-  return <V3Experience posts={demoPosts} />;
+  return <iframe className="home-landing-frame" src={`${basePath}/pills-home.html`} title="ONEDOPEA — главная страница" />;
 }

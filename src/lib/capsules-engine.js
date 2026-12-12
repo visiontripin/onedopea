@@ -1143,10 +1143,10 @@ export function mountCapsulesEngine({
                 }
             }
 
-            function openPill(pillObj, angles, origin) {
+            function openPill(pillObj, angles, origin, playTransition = true) {
                 if (pillObj.state !== 'closed') return;
                 setPillsHidden(false);
-                if (onPillTransition) onPillTransition(pillObj.id, origin || null);
+                if (playTransition && onPillTransition) onPillTransition(pillObj.id, origin || null);
 
                 // Если другие капсулы активны или исчезли — возвращаем или сбрасываем их
                 const others = otherPillsOf(pillObj);
@@ -2231,11 +2231,11 @@ export function mountCapsulesEngine({
         },
         openImmediate(which) {
             if (which === 'red') {
-                openPill(silverPill, silverAngles);
+                openPill(silverPill, silverAngles, null, false);
             } else if (which === 'blue') {
-                openPill(bluePill, blueAngles);
+                openPill(bluePill, blueAngles, null, false);
             } else if (which === 'silver') {
-                openPill(redPill, redAngles);
+                openPill(redPill, redAngles, null, false);
             }
         },
         bindIframeWindow,
