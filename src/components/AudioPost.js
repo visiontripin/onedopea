@@ -173,6 +173,7 @@ export default function AudioPost({ post }) {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const activeTrack = tracks[activeIndex] || tracks[0];
+  const nextTrack = tracks[activeIndex + 1];
 
   const audioRef = useRef(null);
   const iframeRef = useRef(null);
@@ -189,7 +190,7 @@ export default function AudioPost({ post }) {
   const [dynamicCoverUrl, setDynamicCoverUrl] = useState('');
   const [coverFailed, setCoverFailed] = useState(false);
 
-  const usesSoundCloud = Boolean(activeTrack.soundcloudUrl);
+  const usesSoundCloud = !activeTrack.mediaUrl && Boolean(activeTrack.soundcloudUrl);
   const resolvedCover = !coverFailed ? post.coverUrl || dynamicCoverUrl : '';
 
   useEffect(() => {
@@ -272,6 +273,18 @@ export default function AudioPost({ post }) {
     };
   }, [usesSoundCloud, activeTrack.soundcloudUrl, activeIndex, tracks.length, post.coverUrl]);
 
+  useEffect(() => {
+    if (usesSoundCloud || !activeTrack.mediaUrl || !pendingAutoPlayRef.current) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+    pendingAutoPlayRef.current = false;
+    claimAudio(audio);
+    audio.play().then(() => setPlaying(true)).catch(() => {
+      releaseAudio(audio);
+      setPlaying(false);
+    });
+  }, [usesSoundCloud, activeTrack.mediaUrl]);
+
   function togglePlayback() {
     if (usesSoundCloud) {
       const widget = widgetRef.current;
@@ -322,13 +335,14 @@ export default function AudioPost({ post }) {
 
   return (
     <div className="audio-post">
+      {!usesSoundCloud && nextTrack?.mediaUrl && <link rel="preload" as="audio" href={nextTrack.mediaUrl} fetchPriority="low" />}
       {activeTrack.mediaUrl && (
         <audio
           key={activeTrack.mediaUrl}
           ref={audioRef}
           src={activeTrack.mediaUrl}
           crossOrigin="anonymous"
-          preload="metadata"
+          preload="auto"
           loop={tracks.length === 1}
           onTimeUpdate={(event) => {
             const audio = event.currentTarget;
@@ -337,6 +351,12 @@ export default function AudioPost({ post }) {
           onEnded={() => {
             setPlaying(false);
             releaseAudio(audioRef.current);
+            if (activeIndex + 1 < tracks.length) {
+              pendingAutoPlayRef.current = true;
+              setProgress(0);
+              setLocalProgress(0);
+              setActiveIndex((index) => index + 1);
+            }
           }}
           onPause={() => {
             setPlaying(false);
