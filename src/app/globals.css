@@ -155,10 +155,10 @@ body:before{content:"";position:fixed;z-index:-3;inset:0;pointer-events:none;bac
 .page-stage.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);filter:blur(0);transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),filter .85s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
 .page-stage .stage-item{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
 .page-stage.is-visible .stage-item{opacity:1;transform:translateY(0)}
-.page-stage.is-visible .stage-item:nth-child(1){transition-delay:.08s}
-.page-stage.is-visible .stage-item:nth-child(2){transition-delay:.18s}
-.page-stage.is-visible .stage-item:nth-child(3){transition-delay:.28s}
-.page-stage.is-visible .stage-item:nth-child(4){transition-delay:.38s}
+.page-stage.is-visible .stage-item:nth-child(1){transition-delay:.12s}
+.page-stage.is-visible .stage-item:nth-child(2){transition-delay:.68s}
+.page-stage.is-visible .stage-item:nth-child(n+3){transition-delay:.84s}
+#page-one.is-visible .one-matrix-iframe{transition-delay:.68s}
 .page-stage.is-measuring{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:none!important;filter:none!important;transition:none!important}
 .page-stage.is-measuring .stage-item{opacity:0!important;transform:none!important;transition:none!important;animation:none!important}
 #page-dope .post-card{animation:none}
@@ -355,3 +355,11 @@ body:before{content:"";position:fixed;z-index:-3;inset:0;pointer-events:none;bac
 /* Full-screen ASCII flood transition: glyph density becomes the destination color. */
 .pill-transition{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;pointer-events:none;contain:strict}
 .home-landing-frame{position:fixed;inset:0;display:block;width:100%;height:100%;border:0;background:#02040c}
+
+/* Direct entry from the ASCII landing: match the incoming color before React reveals the page. */
+html[data-experience-theme] body{background-image:none!important}
+html[data-experience-theme] body:before{display:none!important}
+html[data-experience-theme="red"] body,html[data-experience-theme="red"] .capsules-world{background-color:#020603}
+html[data-experience-theme="blue"] body,html[data-experience-theme="blue"] .capsules-world{background-color:#eff3fb}
+html[data-experience-theme="silver"] body,html[data-experience-theme="silver"] .capsules-world{background-color:#090909}
+html[data-experience-theme] #webgl-container,html[data-experience-theme] #choose-caption,html[data-experience-theme] #since-timer,html[data-experience-theme] #v3-fallback{display:none!important}
