@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Feed from './Feed';
 import SinceTimer from './SinceTimer';
 import PillTransition from './PillTransition';
+import AsciiReturnTransition from './AsciiReturnTransition';
 import UniversePage from './UniversePage';
 import { createClient } from '@/lib/supabase/client';
 import { ensureThreeLoaded, mountCapsulesEngine, SEGMENT_CONFIG } from '@/lib/capsules-engine';
@@ -17,6 +18,8 @@ export default function V3Experience({ posts: initialPosts }) {
   const [dopeScrolled, setDopeScrolled] = useState(false);
   const [fallbackMode, setFallbackMode] = useState(false);
   const [pillTransition, setPillTransition] = useState(null);
+  const [returnTransition, setReturnTransition] = useState(null);
+  const returnStartedRef = useRef(false);
   const [posts, setPosts] = useState(initialPosts);
 
   const webglRef = useRef(null);
@@ -141,7 +144,34 @@ export default function V3Experience({ posts: initialPosts }) {
   const hidePills = !SEGMENT_CONFIG.keepCornerPillsVisible && pillsHidden;
 
   function handleBackToPills() {
-    window.location.assign(`${basePath}/` || '/');
+    if (returnStartedRef.current) return;
+    returnStartedRef.current = true;
+
+    const activePage = document.querySelector('.page-stage.is-visible');
+    const objects = activePage
+      ? Array.from(activePage.querySelectorAll('.stage-item, .u-hero, .u-project, .u-music, .u-manifesto, .u-footer'))
+          .filter((element) => {
+            const rect = element.getBoundingClientRect();
+            const visible = getComputedStyle(element).visibility !== 'hidden';
+            return visible && rect.width > 24 && rect.height > 18 && rect.bottom > 0 && rect.top < window.innerHeight;
+          })
+          .slice(0, 22)
+      : [];
+    const origins = objects.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    });
+
+    [...objects].reverse().forEach((element, index) => {
+      element.style.transition = `opacity 320ms ease ${index * 42}ms, transform 360ms cubic-bezier(.22,1,.36,1) ${index * 42}ms`;
+      element.style.opacity = '0';
+      element.style.transform = 'translateY(12px) scale(.985)';
+    });
+
+    const vanishDuration = Math.max(360, Math.min(1300, (objects.length - 1) * 42 + 430));
+    window.setTimeout(() => {
+      setReturnTransition({ theme: worldTheme, origins, key: Date.now() });
+    }, vanishDuration);
   }
 
   function startFallbackTransition(theme) {
@@ -199,12 +229,6 @@ export default function V3Experience({ posts: initialPosts }) {
           <button type="button" className="one-nav-btn one-pills-btn" onClick={handleBackToPills} data-frag="chip">
             <i className="pills-mini-icon" aria-hidden="true" />
             <span>мяу</span>
-          </button>
-          <button type="button" className="one-nav-btn" onClick={handleSwitchToBlue} data-frag="chip">
-            ✦ Dope
-          </button>
-          <button type="button" className="one-nav-btn" onClick={handleSwitchToSilver} data-frag="chip">
-            ● Universe
           </button>
         </div>
 
@@ -271,8 +295,6 @@ export default function V3Experience({ posts: initialPosts }) {
         <UniversePage
           active={showUniverse}
           onBackToPills={handleBackToPills}
-          onMatrix={handleSwitchToRed}
-          onDope={handleSwitchToBlue}
         />
       </section>
 
@@ -288,6 +310,7 @@ export default function V3Experience({ posts: initialPosts }) {
       </button>
 
       {pillTransition && <PillTransition key={pillTransition.key} theme={pillTransition.theme} origin={pillTransition.origin} onComplete={() => setPillTransition(null)} />}
+      {returnTransition && <AsciiReturnTransition key={returnTransition.key} theme={returnTransition.theme} origins={returnTransition.origins} onComplete={() => window.location.assign(`${basePath}/` || '/')} />}
 
       {/* 4. Слой 3D-капсул и надпись «Выбирай!» */}
       <div
