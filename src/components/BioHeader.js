@@ -1,6 +1,6 @@
 'use client';
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+import AsciiCatAvatar from './AsciiCatAvatar';
 
 function pluralRu(n, one, few, many) {
   const abs = Math.abs(n) % 100;
@@ -23,6 +23,7 @@ export default function BioHeader({
   postsCount,
   projectsCount = 7,
   onChooseStyle,
+  active = true,
 }) {
   return (
     <header className="bio-header stage-item" id="top">
@@ -41,11 +42,7 @@ export default function BioHeader({
 
       <div className="bio-main">
         <div className="profile-orb" data-frag="dot" role="img" aria-label="Кот ONEDOPEA">
-          <div className="avatar-cat" aria-hidden="true">
-            <span className="avatar-cat-head" />
-            <img className="avatar-cat-features" src={`${basePath}/assets/cat-avatar-base.png`} alt="" draggable="false" />
-            <img className="avatar-cat-features avatar-cat-eyes" src={`${basePath}/assets/cat-avatar-eyes.png`} alt="" draggable="false" />
-          </div>
+          <AsciiCatAvatar active={active} />
           <i aria-hidden="true" /><b aria-hidden="true" />
         </div>
         <div className="bio-copy">

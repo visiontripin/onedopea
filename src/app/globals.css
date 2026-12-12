@@ -450,12 +450,6 @@ html[data-experience-theme] #webgl-container,html[data-experience-theme] #choose
 }
 .ascii-return-transition{position:fixed;inset:0;z-index:150;width:100vw;height:100vh;pointer-events:none;contain:strict}
 
-/* Feed avatar: reuse the cat's face details from the landing-page sprite atlas. */
-.profile-orb{overflow:hidden}
-.avatar-cat{position:absolute;inset:0;z-index:2;transform-origin:50% 72%;animation:avatarHeadSway 5.2s ease-in-out infinite}
-.avatar-cat-head{position:absolute;left:17%;top:27%;width:66%;height:59%;border-radius:48% 48% 46% 46% / 40% 40% 54% 54%;background:radial-gradient(ellipse at 48% 27%,#8195d3 0%,#657cbd 54%,#4d629f 100%);box-shadow:inset 4px 8px 15px rgba(221,231,255,.18),inset -8px -12px 18px rgba(31,48,100,.18),0 7px 18px rgba(64,86,151,.18)}
-.avatar-cat-features{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
-.avatar-cat-eyes{transform-origin:50% 63%;animation:avatarBlink 4.8s ease-in-out infinite}
-@keyframes avatarHeadSway{0%,100%{transform:translate3d(0,1px,0) rotate(-2deg)}50%{transform:translate3d(0,-2px,0) rotate(2deg)}}
-@keyframes avatarBlink{0%,36%,39%,100%{transform:scaleY(1)}37%,38%{transform:scaleY(.08)}}
-@media(prefers-reduced-motion:reduce){.avatar-cat,.avatar-cat-eyes{animation:none}}
+/* Profile and post icons render the cat as animated ASCII glyphs. */
+.profile-orb,.mini-avatar{position:relative;overflow:hidden}
+.ascii-cat-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
