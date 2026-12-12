@@ -36,7 +36,7 @@ export default function BioHeader({
         <div className="bio-actions">
           <button type="button" className="pills-back-btn" onClick={onChooseStyle} data-frag="chip">
             <i className="pills-mini-icon" aria-hidden="true" />
-            <span>К пилюлям</span>
+            <span>мяу</span>
           </button>
           <a className="admin-link" href={`${basePath}/admin/`} data-frag="chip">
             Админ-панель

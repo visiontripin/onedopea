@@ -46,6 +46,7 @@ export function mountCapsulesEngine({
     onStageChange,
     onPillsHiddenChange,
     onWebGLFallback,
+    onPillTransition,
 }) {
     const THREE = window.THREE;
     let destroyed = false;
@@ -571,9 +572,9 @@ export function mountCapsulesEngine({
                 };
             }
 
-            // Красная капсула с синим сыпучим содержимым (при высыпании -> зелёная Матрица BOTCONTROL)
+            // Красная капсула с синим содержимым ведёт в Universe.
             const redPill = buildGelCapsule({
-                id: 'red',
+                id: 'silver',
                 baseX: -1.72,
                 baseY: 0.08,
                 baseZ: 0,
@@ -607,9 +608,9 @@ export function mountCapsulesEngine({
                 shadowOuter: 'rgba(0, 40, 220, 0.04)'
             });
 
-            // Светло-серая (серебристая) капсула с кислотным содержимым (при высыпании -> тёмная вселенная ONEDOPEA Interactive Universe)
+            // Серебристый «носик» с кислотным содержимым ведёт в матричную версию.
             const silverPill = buildGelCapsule({
-                id: 'silver',
+                id: 'red',
                 baseX: 0,
                 baseY: 0.08,
                 baseZ: 0,
@@ -1142,9 +1143,10 @@ export function mountCapsulesEngine({
                 }
             }
 
-            function openPill(pillObj, angles) {
+            function openPill(pillObj, angles, origin) {
                 if (pillObj.state !== 'closed') return;
                 setPillsHidden(false);
+                if (onPillTransition) onPillTransition(pillObj.id, origin || null);
 
                 // Если другие капсулы активны или исчезли — возвращаем или сбрасываем их
                 const others = otherPillsOf(pillObj);
@@ -2093,7 +2095,7 @@ export function mountCapsulesEngine({
         const angles = pillAngles[pill.id];
 
         if (pill.state === 'closed') {
-            openPill(pill, angles);
+            openPill(pill, angles, { x: clientX, y: clientY });
         } else if (pill.state === 'open') {
             startCollectingPill(pill, angles);
         } else if (pill.state === 'docked' || pill.state === 'dock_closing') {
@@ -2219,21 +2221,21 @@ export function mountCapsulesEngine({
             applyWorldTheme('default');
         },
         switchToRed() {
-            switchToPill(redPill);
+            switchToPill(silverPill);
         },
         switchToBlue() {
             switchToPill(bluePill);
         },
         switchToSilver() {
-            switchToPill(silverPill);
+            switchToPill(redPill);
         },
         openImmediate(which) {
             if (which === 'red') {
-                openPill(redPill, redAngles);
+                openPill(silverPill, silverAngles);
             } else if (which === 'blue') {
                 openPill(bluePill, blueAngles);
             } else if (which === 'silver') {
-                openPill(silverPill, silverAngles);
+                openPill(redPill, redAngles);
             }
         },
         bindIframeWindow,
