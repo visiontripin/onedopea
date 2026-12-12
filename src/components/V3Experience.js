@@ -136,12 +136,7 @@ export default function V3Experience({ posts: initialPosts }) {
   const hidePills = !SEGMENT_CONFIG.keepCornerPillsVisible && pillsHidden;
 
   function handleBackToPills() {
-    setPillsHidden(false);
-    if (engineRef.current) engineRef.current.backToPills();
-    else {
-      setWorldTheme('default');
-      setVisibleStage('default');
-    }
+    window.location.assign(`${basePath}/` || '/');
   }
 
   function startFallbackTransition(theme) {
