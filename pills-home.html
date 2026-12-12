@@ -175,7 +175,7 @@ const RG = { x0:95, x1:935, y0:110, y1:810 };   // analysis region (figure space
 let ATLAS = null;
 const S = {
   W:0, H:0, dpr:1, k:1, fx:0, fy:0, fw:0, fh:0,   // layout
-  t:0, intro:0, run:false, raf:0, last:0, avg:.016, lod:0, // clock / staged intro / perf
+  t:0, intro:0, run:false, raf:0, last:0, // clock / staged intro
   fc:0, off:false, wasRun:false,                   // frame counter / visibility
 };
 
@@ -454,6 +454,7 @@ const Ascii = {
         this.cl[i] = (mx - mn) / (mx + 1) > .4 ? (g > r && g > b ? 3 : r > b ? 2 : 1) : 0;
       } else this.lm[i] = 0;
       if (al >= .3) occ.push(i);
+      else this.v[i] = 0;
     }
   },
   /* -- torn-glyph API used by the wind layer -- */
@@ -485,12 +486,14 @@ const Ascii = {
     x.clearRect(0, 0, S.W, S.H);
     x.textAlign = 'center'; x.textBaseline = 'middle';
     let font = -1, color = -1;
-    for (let i = 0; i < this.n; i++) {
+    // Analyse already indexes cells with visible figure coverage. Draw only those,
+    // instead of scanning the whole grid and then dropping every other glyph on mobile.
+    for (let k = 0; k < this.occupied.length; k++) {
+      const i = this.occupied[k];
       if (this.torn[i]) continue;                       // carried off by the wind
       const target = this.tgt[i];
-      if (target < .3) { this.v[i] = 0; continue; }
       const v = this.v[i] += (target - this.v[i]) * ease;
-      if (v < .3 || (S.lod && (i & 1))) continue;
+      if (v < .3) continue;
       const gx = i % GX, gy = (i / GX) | 0;
       const px = this.rx + (gx + .5) * this.cw, py = this.ry + (gy + .5) * this.ch;
       if (this.sz[i] !== font) { font = this.sz[i]; x.font = this.fonts[font]; }
@@ -733,8 +736,6 @@ function frame(now) {
   const dt = clamp((now - S.last) / 1000, 0, .05);
   S.last = now; S.t += dt; S.intro = Math.min(2.6, S.intro + dt);
   if (S.intro >= 2.35) { hero.classList.remove('intro-pending'); hero.classList.add('intro-ready'); }
-  S.avg = S.avg * .96 + dt * .04;
-  S.lod = S.avg > .026 ? 1 : S.avg < .019 ? 0 : S.lod;
   render(dt);
   S.raf = requestAnimationFrame(frame);
 }
