@@ -33,6 +33,9 @@ body{padding:12px;min-height:100svh}
 /* the two capsules are the buttons: invisible hit areas that follow the animated capsules */
 .pillbtn{position:absolute;left:0;top:0;z-index:12;border:0;padding:0;margin:0;background:transparent;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform}
 .pillbtn:focus-visible{outline:2px solid rgba(143,184,255,.9);outline-offset:-4px}
+.figure-hit{position:absolute;left:0;top:0;z-index:13;border:0;padding:0;margin:0;border-radius:50%;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;will-change:transform}
+.figure-hit:focus-visible{outline:2px solid rgba(80,255,174,.8);outline-offset:-3px}
+.figure-hit:disabled{pointer-events:none}
 @media(max-width:700px){.pill-ui{padding:21px 19px 24px}.timer{font-size:14px}.hero{min-height:720px;border-radius:22px}}
 .ascii-screen-transition{position:fixed;z-index:9999;inset:0;display:block;width:100vw;height:100vh;pointer-events:none}
 </style>
@@ -57,6 +60,10 @@ body{padding:12px;min-height:100svh}
   <button class="pillbtn" id="pb-blue" type="button" aria-pressed="false" aria-label="Синяя таблетка"></button>
   <button class="pillbtn" id="pb-red" type="button" aria-pressed="false" aria-label="Красная таблетка"></button>
   <a class="pillbtn" id="lnk-nose" href="./experience/?style=matrix" target="_top" aria-label="Нос"></a>
+  <button class="figure-hit" id="hit-eye-left" type="button" aria-label="Закрыть левый глаз" aria-pressed="false" disabled></button>
+  <button class="figure-hit" id="hit-eye-right" type="button" aria-label="Закрыть правый глаз" aria-pressed="false" disabled></button>
+  <button class="figure-hit" id="hit-paw-left" type="button" aria-label="Подсветить лапки и закрыть глаза" disabled></button>
+  <button class="figure-hit" id="hit-paw-right" type="button" aria-label="Подсветить лапки и закрыть глаза" disabled></button>
 </main>
 <script>
 (()=>{
@@ -268,6 +275,38 @@ const PB = [
 ];
 const NOSE = { el:$('#lnk-nose'), name:'nose', st:{x:0, y:0, r:0}, hover:0, hoverT:0, press:0, pressT:0, col:'green', phase:4.2, gk:1 };
 const HOT = PB.concat(NOSE);            // every hoverable object: the two capsules + the nose link
+const EYE_HITS = [
+  { el:$('#hit-eye-left'), name:'eyeL', open:1, from:1, to:1, start:0 },
+  { el:$('#hit-eye-right'), name:'eyeR', open:1, from:1, to:1, start:0 },
+];
+const PAW_HITS = [
+  { el:$('#hit-paw-left'), name:'pawL', side:'left' },
+  { el:$('#hit-paw-right'), name:'pawR', side:'right' },
+];
+const INTERACTION_SECONDS = 1.25;
+let growFrom = 1, growTo = 1, growStarted = 0, growScale = 1;
+let pawGlowStarted = -Infinity;
+function closeEye(eye) {
+  eye.from = eye.open;
+  eye.to = eye.to > .5 ? 0 : 1;
+  eye.start = S.t;
+  eye.el.setAttribute('aria-pressed', String(eye.to === 0));
+  eye.el.setAttribute('aria-label', `${eye.to === 0 ? 'Закрыть' : 'Открыть'} ${eye.name === 'eyeL' ? 'левый' : 'правый'} глаз`);
+}
+function setEyeTargetsClosed() {
+  for (const eye of EYE_HITS) {
+    eye.from = eye.open;
+    eye.to = 0;
+    eye.start = S.t;
+    eye.el.setAttribute('aria-pressed', 'true');
+    eye.el.setAttribute('aria-label', `Открыть ${eye.name === 'eyeL' ? 'левый' : 'правый'} глаз`);
+  }
+}
+function beginGrowth() {
+  growFrom = growScale;
+  growTo = 1.1;
+  growStarted = S.t;
+}
 function drawFigure(t, dt) {
   const u = t % TL, x = Figure.x;
   pose(u);
@@ -277,11 +316,25 @@ function drawFigure(t, dt) {
   const e1 = Math.min(1, dt*8), e2 = Math.min(1, dt*6);
   const reveal = (from, to) => sstep(from, to, S.intro);
   const pawsIn = reveal(.05, .8), pillsIn = reveal(.62, 1.35), faceIn = reveal(1.32, 2.12);
+  for (const eye of EYE_HITS) {
+    const p = clamp((S.t - eye.start) / INTERACTION_SECONDS);
+    eye.open = lerp(eye.from, eye.to, sstep(0, 1, p));
+    eye.el.disabled = faceIn < .96;
+  }
+  growScale = lerp(growFrom, growTo, sstep(0, 1, (S.t - growStarted) / INTERACTION_SECONDS));
+  const pawGlow = 1 - sstep(0, 1, (S.t - pawGlowStarted) / INTERACTION_SECONDS);
+  for (const hit of PAW_HITS) hit.el.disabled = pawsIn < .96;
   NOSE.st.y = P.hdy;                    // the nose rides the head bob (x / r stay 0)
   for (const p of HOT) { p.hover += (p.hoverT - p.hover) * e1; p.press += (p.pressT - p.press) * e2; }
 
   /* halo + soft "click me" ping behind every interactive object */
   x.globalCompositeOperation = 'lighter';
+  for (const paw of PAW_HITS) {
+    const sp = META[paw.name], dy = paw.side === 'left' ? P.wL.y : P.wR.y;
+    const cx = X(sp.cx), cy = Y(sp.cy + dy), r = 67 * S.k;
+    x.globalAlpha = .58 * pawGlow * pawsIn;
+    x.drawImage(SPR.green, cx - r, cy - r, r * 2, r * 2);
+  }
   for (const p of HOT) {
     const sp = META[p.name], cx = X(sp.cx + p.st.x), cy = Y(sp.cy + p.st.y);
     const r = 70 * S.k * (1 + .4 * p.hover);
@@ -292,18 +345,19 @@ function drawFigure(t, dt) {
   }
   x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
 
-  Figure.put('pawL', setO(0, P.wL.y, P.wL.r), pawsIn);
-  Figure.put('pawR', setO(0, P.wR.y, P.wR.r), pawsIn);
+  Figure.put('pawL', setO(0, P.wL.y, P.wL.r, growScale, growScale), pawsIn);
+  Figure.put('pawR', setO(0, P.wR.y, P.wR.r, growScale, growScale), pawsIn);
   for (const p of PB) {
-    const s = 1 + .08*p.hover + .03*p.press + .012*Math.sin(t*1.1 + p.phase);   // + idle scale breath
+    const s = (1 + .08*p.hover + .03*p.press + .012*Math.sin(t*1.1 + p.phase)) * growScale;
     Figure.put(p.name, setO(p.st.x, p.st.y, p.st.r, s, s), pillsIn);
+    p.el.disabled = pillsIn < .96;
     p.el.style.pointerEvents = pillsIn > .96 ? 'auto' : 'none';
   }
   const dy = P.hdy, hr = P.hr;
   Figure.put('earL', setO(0, dy, P.el, 1, 1, hr), faceIn);
   Figure.put('earR', setO(0, dy, P.er, 1, 1, hr), faceIn);
-  Figure.put('eyeL', setO(0, dy, 0, 1, P.bl, hr), faceIn);
-  Figure.put('eyeR', setO(0, dy, 0, 1, P.bl, hr), faceIn);
+  Figure.put('eyeL', setO(0, dy, 0, 1, P.bl * EYE_HITS[0].open, hr), faceIn);
+  Figure.put('eyeR', setO(0, dy, 0, 1, P.bl * EYE_HITS[1].open, hr), faceIn);
   Figure.put('nose', setO(0, dy, 0, 1 + .07*NOSE.hover, 1 + .07*NOSE.hover, hr), faceIn);
   NOSE.el.style.pointerEvents = faceIn > .96 ? 'auto' : 'none';
 
@@ -319,6 +373,28 @@ function drawFigure(t, dt) {
   NOSE.el.style.width = NOSE.el.style.height = nbw.toFixed(0) + 'px';
   NOSE.el.style.transform =
     `translate(${(X(nsp.cx) - nbw/2).toFixed(1)}px,${(Y(nsp.cy + dy) - nbw/2).toFixed(1)}px)`;
+
+  for (const eye of EYE_HITS) {
+    const sp = META[eye.name];
+    let px = X(sp.cx), py = Y(sp.cy + dy);
+    const ax = X(512), ay = Y(600), angle = hr * RAD;
+    const dx = px - ax, eyeDy = py - ay;
+    px = ax + dx * Math.cos(angle) - eyeDy * Math.sin(angle);
+    py = ay + dx * Math.sin(angle) + eyeDy * Math.cos(angle);
+    const w = Math.max(58, sp.w * S.k * 1.35), h = Math.max(52, sp.h * S.k * 1.15);
+    eye.el.style.width = `${w.toFixed(1)}px`;
+    eye.el.style.height = `${h.toFixed(1)}px`;
+    eye.el.style.transform = `translate(${(px - w / 2).toFixed(1)}px,${(py - h / 2).toFixed(1)}px)`;
+  }
+  for (const paw of PAW_HITS) {
+    const sp = META[paw.name], offset = paw.side === 'left' ? P.wL.y : P.wR.y;
+    const w = Math.max(74, sp.w * S.k * 1.32 * growScale);
+    const h = Math.max(64, sp.h * S.k * 1.3 * growScale);
+    const px = X(sp.cx), py = Y(sp.cy + offset);
+    paw.el.style.width = `${w.toFixed(1)}px`;
+    paw.el.style.height = `${h.toFixed(1)}px`;
+    paw.el.style.transform = `translate(${(px - w / 2).toFixed(1)}px,${(py - h / 2).toFixed(1)}px)`;
+  }
 }
 
 /* ---------------------------- ascii cat --------------------------- */
@@ -677,6 +753,18 @@ for (const p of HOT) {
 NOSE.el.addEventListener('pointerdown', () => NOSE.pressT = 1);
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave'])
   NOSE.el.addEventListener(ev, () => NOSE.pressT = 0);
+for (const eye of EYE_HITS) {
+  eye.el.addEventListener('click', () => {
+    closeEye(eye);
+    beginGrowth();
+  });
+}
+for (const paw of PAW_HITS) {
+  paw.el.addEventListener('click', () => {
+    pawGlowStarted = S.t;
+    setEyeTargetsClosed();
+  });
+}
 for (const p of PB) {
   p.el.addEventListener('click', event => {
     const v = p.el.getAttribute('aria-pressed') !== 'true';
