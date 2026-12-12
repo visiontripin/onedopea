@@ -60,10 +60,10 @@ body{padding:12px;min-height:100svh}
   <button class="pillbtn" id="pb-blue" type="button" aria-pressed="false" aria-label="Синяя таблетка"></button>
   <button class="pillbtn" id="pb-red" type="button" aria-pressed="false" aria-label="Красная таблетка"></button>
   <a class="pillbtn" id="lnk-nose" href="./experience/?style=matrix" target="_top" aria-label="Нос"></a>
-  <button class="figure-hit" id="hit-eye-left" type="button" aria-label="Закрыть левый глаз" aria-pressed="false" disabled></button>
-  <button class="figure-hit" id="hit-eye-right" type="button" aria-label="Закрыть правый глаз" aria-pressed="false" disabled></button>
-  <button class="figure-hit" id="hit-paw-left" type="button" aria-label="Подсветить лапки и закрыть глаза" disabled></button>
-  <button class="figure-hit" id="hit-paw-right" type="button" aria-label="Подсветить лапки и закрыть глаза" disabled></button>
+  <button class="figure-hit" id="hit-eye-left" type="button" aria-label="Прикрыть и открыть левый глаз" aria-pressed="false" disabled></button>
+  <button class="figure-hit" id="hit-eye-right" type="button" aria-label="Прикрыть и открыть правый глаз" aria-pressed="false" disabled></button>
+  <button class="figure-hit" id="hit-paw-left" type="button" aria-label="Подсветить лапки и прикрыть оба глаза" disabled></button>
+  <button class="figure-hit" id="hit-paw-right" type="button" aria-label="Подсветить лапки и прикрыть оба глаза" disabled></button>
 </main>
 <script>
 (()=>{
@@ -276,8 +276,8 @@ const PB = [
 const NOSE = { el:$('#lnk-nose'), name:'nose', st:{x:0, y:0, r:0}, hover:0, hoverT:0, press:0, pressT:0, col:'green', phase:4.2, gk:1 };
 const HOT = PB.concat(NOSE);            // every hoverable object: the two capsules + the nose link
 const EYE_HITS = [
-  { el:$('#hit-eye-left'), name:'eyeL', open:1, from:1, to:1, start:0 },
-  { el:$('#hit-eye-right'), name:'eyeR', open:1, from:1, to:1, start:0 },
+  { el:$('#hit-eye-left'), name:'eyeL', open:1, from:1, start:0, active:false },
+  { el:$('#hit-eye-right'), name:'eyeR', open:1, from:1, start:0, active:false },
 ];
 const PAW_HITS = [
   { el:$('#hit-paw-left'), name:'pawL', side:'left' },
@@ -286,21 +286,15 @@ const PAW_HITS = [
 const INTERACTION_SECONDS = 1.25;
 let growFrom = 1, growTo = 1, growStarted = 0, growScale = 1;
 let pawGlowStarted = -Infinity;
-function closeEye(eye) {
+function triggerEye(eye) {
   eye.from = eye.open;
-  eye.to = eye.to > .5 ? 0 : 1;
   eye.start = S.t;
-  eye.el.setAttribute('aria-pressed', String(eye.to === 0));
-  eye.el.setAttribute('aria-label', `${eye.to === 0 ? 'Закрыть' : 'Открыть'} ${eye.name === 'eyeL' ? 'левый' : 'правый'} глаз`);
+  eye.active = true;
+  eye.el.setAttribute('aria-pressed', 'true');
+  eye.el.setAttribute('aria-label', `Глаз прикрывается и автоматически откроется: ${eye.name === 'eyeL' ? 'левый' : 'правый'}`);
 }
-function setEyeTargetsClosed() {
-  for (const eye of EYE_HITS) {
-    eye.from = eye.open;
-    eye.to = 0;
-    eye.start = S.t;
-    eye.el.setAttribute('aria-pressed', 'true');
-    eye.el.setAttribute('aria-label', `Открыть ${eye.name === 'eyeL' ? 'левый' : 'правый'} глаз`);
-  }
+function triggerBothEyes() {
+  for (const eye of EYE_HITS) triggerEye(eye);
 }
 function beginGrowth() {
   growFrom = growScale;
@@ -317,8 +311,18 @@ function drawFigure(t, dt) {
   const reveal = (from, to) => sstep(from, to, S.intro);
   const pawsIn = reveal(.05, .8), pillsIn = reveal(.62, 1.35), faceIn = reveal(1.32, 2.12);
   for (const eye of EYE_HITS) {
-    const p = clamp((S.t - eye.start) / INTERACTION_SECONDS);
-    eye.open = lerp(eye.from, eye.to, sstep(0, 1, p));
+    if (eye.active) {
+      const progress = clamp((S.t - eye.start) / INTERACTION_SECONDS);
+      eye.open = progress < .5
+        ? lerp(eye.from, .28, sstep(0, 1, progress * 2))
+        : lerp(.28, 1, sstep(0, 1, (progress - .5) * 2));
+      if (progress >= 1) {
+        eye.open = 1;
+        eye.active = false;
+        eye.el.setAttribute('aria-pressed', 'false');
+        eye.el.setAttribute('aria-label', `Прикрыть и открыть ${eye.name === 'eyeL' ? 'левый' : 'правый'} глаз`);
+      }
+    }
     eye.el.disabled = faceIn < .96;
   }
   growScale = lerp(growFrom, growTo, sstep(0, 1, (S.t - growStarted) / INTERACTION_SECONDS));
@@ -755,14 +759,14 @@ for (const ev of ['pointerup', 'pointercancel', 'pointerleave'])
   NOSE.el.addEventListener(ev, () => NOSE.pressT = 0);
 for (const eye of EYE_HITS) {
   eye.el.addEventListener('click', () => {
-    closeEye(eye);
+    triggerEye(eye);
     beginGrowth();
   });
 }
 for (const paw of PAW_HITS) {
   paw.el.addEventListener('click', () => {
     pawGlowStarted = S.t;
-    setEyeTargetsClosed();
+    triggerBothEyes();
   });
 }
 for (const p of PB) {
