@@ -277,12 +277,7 @@ export default function V3Experience({ posts: initialPosts }) {
         className={`page-stage${showDope ? ' is-visible' : ''}`}
         aria-hidden={!showDope}
       >
-        <Feed
-          posts={posts}
-          onMatrix={handleSwitchToRed}
-          onChooseStyle={handleBackToPills}
-          onUniverse={handleSwitchToSilver}
-        />
+        <Feed posts={posts} onChooseStyle={handleBackToPills} />
       </section>
 
       {/* 3b. Страница Universe (собирается из фрагментов после серебристой пилюли) */}
