@@ -7,8 +7,15 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ru">
-      <body>{children}</body>
+    <html lang="ru" suppressHydrationWarning>
+      <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(()=>{if(!/\\/experience\\/?$/.test(location.pathname))return;const s=new URLSearchParams(location.search).get('style');const t=['matrix','one','red'].includes(s)?'red':['dope','feed','antigravity','blue'].includes(s)?'blue':['universe','silver','gray','black'].includes(s)?'silver':null;if(t)document.documentElement.dataset.experienceTheme=t;})();`,
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

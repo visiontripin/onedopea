@@ -28,9 +28,28 @@ export default function V3Experience({ posts: initialPosts }) {
   const engineRef = useRef(null);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const forced = params.get('style');
+    const universeHashes = ['#universe', '#projects', '#music', '#sound', '#about', '#contact'];
+    const routeTheme = ['matrix', 'one', 'red'].includes(forced)
+      ? 'red'
+      : ['dope', 'feed', 'antigravity', 'blue'].includes(forced)
+        ? 'blue'
+        : ['universe', 'silver', 'gray', 'black'].includes(forced) || universeHashes.includes(window.location.hash)
+          ? 'silver'
+          : window.location.hash && window.location.hash.length > 1 && window.location.hash !== '#top'
+            ? 'blue'
+            : null;
+
+    if (routeTheme) {
+      setWorldTheme(routeTheme);
+      setVisibleStage(routeTheme);
+      setPillsHidden(true);
+      return undefined;
+    }
+
     let active = true;
     let engine = null;
-
     ensureThreeLoaded(basePath)
       .then(() => {
         if (!active || !webglRef.current || !matrixCanvasRef.current) return;
@@ -60,20 +79,6 @@ export default function V3Experience({ posts: initialPosts }) {
           },
         });
         engineRef.current = engine;
-
-        // Поддержка прямых ссылок (?style=matrix | ?style=dope | ?style=universe | #project-id)
-        const params = new URLSearchParams(window.location.search);
-        const forced = params.get('style');
-        const universeHashes = ['#universe', '#projects', '#music', '#sound', '#about', '#contact'];
-        if (forced === 'matrix' || forced === 'one' || forced === 'red') {
-          engine.openImmediate('red');
-        } else if (forced === 'dope' || forced === 'feed' || forced === 'antigravity' || forced === 'blue') {
-          engine.openImmediate('blue');
-        } else if (forced === 'universe' || forced === 'silver' || forced === 'gray' || forced === 'black' || universeHashes.includes(window.location.hash)) {
-          engine.openImmediate('silver');
-        } else if (window.location.hash && window.location.hash.length > 1 && window.location.hash !== '#top') {
-          engine.openImmediate('blue');
-        }
       })
       .catch(() => {
         if (active) setFallbackMode(true);

@@ -32,6 +32,7 @@ body{padding:12px;min-height:100svh}
 .pillbtn{position:absolute;left:0;top:0;z-index:12;border:0;padding:0;margin:0;background:transparent;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform}
 .pillbtn:focus-visible{outline:2px solid rgba(143,184,255,.9);outline-offset:-4px}
 @media(max-width:700px){.pill-ui{padding:21px 19px 24px}.timer{font-size:14px}.hero{min-height:720px;border-radius:22px}}
+.ascii-screen-transition{position:fixed;z-index:9999;inset:0;display:block;width:100vw;height:100vh;pointer-events:none}
 </style>
 </head>
 <body>
@@ -669,21 +670,100 @@ NOSE.el.addEventListener('pointerdown', () => NOSE.pressT = 1);
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave'])
   NOSE.el.addEventListener(ev, () => NOSE.pressT = 0);
 for (const p of PB) {
-  p.el.addEventListener('click', () => {
+  p.el.addEventListener('click', event => {
     const v = p.el.getAttribute('aria-pressed') !== 'true';
     for (const q of PB) { q.el.setAttribute('aria-pressed', 'false'); q.pressT = 0; }
     p.el.setAttribute('aria-pressed', String(v));
     p.pressT = v ? 1 : 0;
-    hero.dispatchEvent(new CustomEvent('choose', { detail: { pill: v ? p.col : null } }));
+    hero.dispatchEvent(new CustomEvent('choose', { detail: { pill: v ? p.col : null, origin: { x: event.clientX, y: event.clientY } } }));
   });
 }
+const transitionColors = {
+  blue: { source: '#497aff', target: '#eff3fb', style: 'dope' },
+  red: { source: '#ff425c', target: '#090909', style: 'universe' },
+  nose: { source: '#37e98b', target: '#020603', style: 'matrix' },
+};
+let transitioning = false;
+const clamp01 = value => Math.max(0, Math.min(1, value));
+const easeOut = value => 1 - Math.pow(1 - clamp01(value), 3);
+const hexRgb = value => value.match(/[0-9a-f]{2}/gi).map(part => parseInt(part, 16));
+const mixHex = (a, b, amount) => {
+  const from = hexRgb(a), to = hexRgb(b), t = clamp01(amount);
+  return `rgb(${from.map((value, index) => Math.round(value + (to[index] - value) * t)).join(',')})`;
+};
+function moveThroughAscii(kind, origin) {
+  if (transitioning) return;
+  transitioning = true;
+  const palette = transitionColors[kind];
+  const canvas = document.createElement('canvas');
+  canvas.className = 'ascii-screen-transition';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const cellW = 16, cellH = 19;
+  const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZｱｲｳｴｵ<>[]{}/*+=#%';
+  let width = 0, height = 0, cells = [], started = 0;
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const x0 = origin?.x || width / 2, y0 = origin?.y || height / 2;
+    cells = [];
+    for (let y = cellH / 2; y < height + cellH; y += cellH) {
+      for (let x = cellW / 2; x < width + cellW; x += cellW) {
+        cells.push({ x, y, distance: Math.hypot((x - x0) / width, (y - y0) / height) });
+      }
+    }
+    cells.sort((a, b) => a.distance - b.distance);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  function finish() {
+    window.removeEventListener('resize', resize);
+    const target = new URL('./experience/', document.baseURI);
+    target.searchParams.set('style', palette.style);
+    window.top.location.assign(target.href);
+  }
+  function draw(now) {
+    if (!started) started = now;
+    const progress = clamp01((now - started) / 2050);
+    const spread = easeOut(Math.min(1, progress / 0.60));
+    const count = Math.floor(cells.length * spread);
+    const pigment = easeOut((progress - 0.58) / 0.14);
+    const morph = easeOut((progress - 0.72) / 0.25);
+    ctx.clearRect(0, 0, width, height);
+    if (pigment > 0) {
+      ctx.globalAlpha = pigment;
+      ctx.fillStyle = mixHex(palette.source, palette.target, morph);
+      ctx.fillRect(0, 0, width, height);
+    }
+    ctx.globalAlpha = 1 - pigment;
+    ctx.fillStyle = palette.source;
+    ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < count; i++) {
+      const cell = cells[i];
+      ctx.fillText(chars[(i * 17 + Math.floor(now / 75)) % chars.length], cell.x, cell.y);
+    }
+    ctx.globalAlpha = 1;
+    if (progress < 1) requestAnimationFrame(draw);
+    else finish();
+  }
+  requestAnimationFrame(draw);
+}
 hero.addEventListener('choose', event => {
-  const destinations = { blue: 'feed', red: 'universe' };
-  const destination = destinations[event.detail?.pill];
-  if (!destination) return;
-  const target = new URL('./experience/', document.baseURI);
-  target.searchParams.set('style', destination === 'feed' ? 'dope' : destination);
-  window.top.location.assign(target.href);
+  const pill = event.detail?.pill;
+  if (pill && transitionColors[pill]) moveThroughAscii(pill, event.detail.origin);
+});
+NOSE.el.addEventListener('click', event => {
+  event.preventDefault();
+  moveThroughAscii('nose', { x: event.clientX, y: event.clientY });
 });
 
 /* pause off-screen / hidden tab */
