@@ -448,3 +448,4 @@ html[data-experience-theme] #webgl-container,html[data-experience-theme] #choose
   #page-dope .audio-track-meta small{font-size:10px}
   #page-dope .audio-track-ext{font-size:10px}
 }
+.ascii-return-transition{position:fixed;inset:0;z-index:150;width:100vw;height:100vh;pointer-events:none;contain:strict}

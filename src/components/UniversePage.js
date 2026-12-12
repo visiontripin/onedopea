@@ -159,7 +159,7 @@ const WAVE = [
   [30, 0.9], [50, 0.7], [18, 0.5], [39, 0.8], [27, 0.6], [47, 0.9], [33, 0.5], [22, 0.7],
 ];
 
-export default function UniversePage({ active = false, onBackToPills, onMatrix, onDope }) {
+export default function UniversePage({ active = false, onBackToPills }) {
   const rootRef = useRef(null);
   const progressRef = useRef(null);
   const cursorRef = useRef(null);
@@ -295,8 +295,6 @@ export default function UniversePage({ active = false, onBackToPills, onMatrix, 
             <button type="button" className="u-world-btn u-pills-btn" onClick={onBackToPills} data-frag="chip">
               <i className="pills-mini-icon" aria-hidden="true" /><span>мяу</span>
             </button>
-            <button type="button" className="u-world-btn" onClick={onMatrix} data-frag="chip">↶ One</button>
-            <button type="button" className="u-world-btn" onClick={onDope} data-frag="chip">✦ Dope</button>
           </div>
         </div>
       </header>
