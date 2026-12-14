@@ -6,6 +6,7 @@ export const demoPosts = [
     type: 'audio',
     author: 'ONEDOPEA',
     date: 'Новый релиз • 12 декабря 2026',
+    backgroundTone: '#f1f6d5',
     caption: 'REPRISED — релиз ONE DOPE: STUMP YOUR FEED 2 соединяет Drum & Bass, Phonk и Hip-Hop в сатирическом высказывании о бесконечной ленте и экономике внимания.',
     tags: ['reprised', 'stumpyourfeed', 'dnb', 'phonk', 'hiphop', 'soundcloud'],
     coverUrl: `${basePath}/audio/reprised/cover.jpg`,
