@@ -7,3 +7,4 @@
 - Connected REPRISED tracks to local MP3 files and saved the embedded release artwork locally.
 - Restored the static light post-card background and removed the full-card cover blur.
 - Put the share action back inside the three-dot dropdown menu.
+- Defer local MP3 fetching until playback starts and lazy-load SoundCloud embeds only near the viewport; removed automatic preloading of the following track.
