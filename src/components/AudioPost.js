@@ -571,31 +571,11 @@ export default function AudioPost({ post }) {
                     <small>{track.subtitle || track.audioBy || 'ONE DOPE'}</small>
                   </span>
                 </button>
-                {(track.shareUrl || track.soundcloudUrl) && (
-                  <a
-                    className="audio-track-ext"
-                    href={track.shareUrl || track.soundcloudUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Открыть ${track.title} на SoundCloud`}
-                  >
-                    SoundCloud ↗
-                  </a>
-                )}
               </div>
             );
           })}
         </div>
-      ) : (
-        usesSoundCloud && (
-          <div className="sc-link-row">
-            <span>{widgetError ? 'Можно открыть трек на SoundCloud' : 'Встроенное воспроизведение'}</span>
-            <a href={activeTrack.shareUrl || activeTrack.soundcloudUrl} target="_blank" rel="noreferrer">
-              Открыть трек ↗
-            </a>
-          </div>
-        )
-      )}
+      ) : null}
     </div>
   );
 }

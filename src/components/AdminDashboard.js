@@ -8,7 +8,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 export default function AdminDashboard({ email }) {
   const supabase = createClient();
   const [kind, setKind] = useState('audio'); const [caption, setCaption] = useState('');
-  const [tags, setTags] = useState(''); const [soundcloudUrl, setSoundcloudUrl] = useState('');
+  const [tags, setTags] = useState('');
   const [svgMarkup, setSvgMarkup] = useState(''); const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [posts, setPosts] = useState([]);
   async function loadPosts() { if (!supabase) return; const { data } = await supabase.from('posts').select('id,kind,caption,is_published,created_at').order('created_at',{ascending:false}); setPosts(data || []); }
@@ -25,10 +25,11 @@ export default function AdminDashboard({ email }) {
         if (uploadError) throw uploadError;
         mediaUrl = supabase.storage.from('portfolio-media').getPublicUrl(key).data.publicUrl;
       }
-      const post = { kind, caption, tags: tags.split(/[ ,]+/).map(tag=>tag.replace(/^#/, '')).filter(Boolean), media_url: mediaUrl, soundcloud_url: soundcloudUrl || null, svg_markup: kind==='svg' ? svgMarkup : null, is_published: false };
+      if (kind === 'audio' && !mediaUrl) throw new Error('Загрузите MP3-файл для аудиопоста.');
+      const post = { kind, caption, tags: tags.split(/[ ,]+/).map(tag=>tag.replace(/^#/, '')).filter(Boolean), media_url: mediaUrl, svg_markup: kind==='svg' ? svgMarkup : null, is_published: false };
       const { error: insertError } = await supabase.from('posts').insert(post);
       if (insertError) throw insertError;
-      setCaption('');setTags('');setSoundcloudUrl('');setSvgMarkup('');setFile(null);
+      setCaption('');setTags('');setSvgMarkup('');setFile(null);
       event.target.reset();setMessage('Черновик сохранён. Опубликуйте его после проверки.'); await loadPosts();
     } catch (error) { setMessage(error.message || 'Не удалось сохранить пост. Проверьте таблицу и Storage.'); }
     finally { setBusy(false); }
@@ -39,8 +40,7 @@ export default function AdminDashboard({ email }) {
     <label>Формат поста<select value={kind} onChange={e=>setKind(e.target.value)}><option value="audio">Audio</option><option value="video">Video</option><option value="svg">SVG</option></select></label>
     <label>Текст и описание<textarea value={caption} onChange={e=>setCaption(e.target.value)} rows="4" required placeholder="Текст публикации…"/></label>
     <label>Хэштеги<input value={tags} onChange={e=>setTags(e.target.value)} placeholder="portfolio, audio, botcontrol"/></label>
-    {(kind==='audio'||kind==='video')&&<label>Загрузить {kind==='audio'?'MP3':'MP4 / WebM'}<input type="file" accept={kind==='audio'?'audio/mpeg,audio/mp3,audio/ogg,audio/wav':'video/mp4,video/webm'} onChange={e=>setFile(e.target.files?.[0]||null)} /></label>}
-    {kind==='audio'&&<label>Ссылка SoundCloud<input type="url" value={soundcloudUrl} onChange={e=>setSoundcloudUrl(e.target.value)} placeholder="https://soundcloud.com/artist/track"/></label>}
+    {(kind==='audio'||kind==='video')&&<label>Загрузить {kind==='audio'?'MP3':'MP4 / WebM'}<input type="file" accept={kind==='audio'?'audio/mpeg,audio/mp3,audio/ogg,audio/wav':'video/mp4,video/webm'} onChange={e=>setFile(e.target.files?.[0]||null)} required={kind==='audio'} /></label>}
     {kind==='svg'&&<label>Код SVG<textarea value={svgMarkup} onChange={e=>setSvgMarkup(e.target.value)} rows="8" required placeholder="<svg viewBox=...>…</svg>"/></label>}
     {message&&<p className={message.startsWith('Не')?'form-error':'form-success'}>{message}</p>}
     <button className="admin-submit" disabled={busy}>{busy?'Сохраняем…':'Сохранить черновик'}</button>

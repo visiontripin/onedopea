@@ -90,7 +90,6 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
         <a href={`${basePath}/EX/index.html`}>EX ↗</a>
         <a href="https://github.com/visiontripin" target="_blank" rel="noreferrer">GitHub ↗</a>
         <a href="https://t.me/onedopea" target="_blank" rel="noreferrer">Telegram ↗</a>
-        <a href="https://soundcloud.com/onedopea" target="_blank" rel="noreferrer">SoundCloud ↗</a>
         <a href={`${basePath}/admin/`}>Админ-панель</a>
       </footer>
     </main>
