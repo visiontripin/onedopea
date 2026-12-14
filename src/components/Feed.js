@@ -42,10 +42,20 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
       const targetId = decodeURIComponent(rawHash.slice(1));
       const idx = posts.findIndex((item) => item.id === targetId);
       if (idx === -1) return;
-      setCount((current) => Math.max(current, idx + 2));
+      setCount((current) => Math.max(current, idx + 1));
       window.setTimeout(() => {
-        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 45);
+        window.requestAnimationFrame(() => {
+          const target = document.getElementById(targetId);
+          if (!target) return;
+          const scrollContainer = target.closest('.page-stage');
+          if (scrollContainer) {
+            const top = scrollContainer.scrollTop + target.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top - 12;
+            scrollContainer.scrollTo({ top, behavior: 'smooth' });
+          } else {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      }, 0);
     }
 
     revealHashTarget();

@@ -25,8 +25,10 @@ export default function PostWrapper({ post, children, active = true }) {
   const [comment, setComment] = useState('');
   const [commentsAdded, setCommentsAdded] = useState([]);
   const [sent, setSent] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const articleRef = useRef(null);
+  const moreRef = useRef(null);
 
   useEffect(() => {
     const article = articleRef.current;
@@ -36,10 +38,34 @@ export default function PostWrapper({ post, children, active = true }) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    function closeOnOutsideClick(event) {
+      if (!moreRef.current?.contains(event.target)) setMoreOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setMoreOpen(false);
+    }
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [moreOpen]);
+
   async function share() {
-    const url = `${location.origin}${location.pathname}#${post.id}`;
-    try { await navigator.clipboard.writeText(url); setSent(true); setTimeout(() => setSent(false), 1500); }
-    catch { window.prompt('Скопируйте ссылку на пост', url); }
+    const url = new URL(`${basePath}/experience/`, window.location.origin);
+    url.searchParams.set('style', 'dope');
+    url.hash = post.id;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setSent(true);
+      window.setTimeout(() => setSent(false), 1800);
+    } catch {
+      window.prompt('Скопируйте ссылку на пост', url.href);
+    }
+    setMoreOpen(false);
   }
 
   function scrollDopeTop(event) {
@@ -51,13 +77,36 @@ export default function PostWrapper({ post, children, active = true }) {
   }
 
   return (
-    <article className="post-card stage-item" id={post.id} ref={articleRef} data-frag="panel" data-visible={isVisible ? 'true' : 'false'}>
+    <article
+      className="post-card stage-item"
+      id={post.id}
+      ref={articleRef}
+      data-frag="panel"
+      data-visible={isVisible ? 'true' : 'false'}
+      style={post.backgroundTone ? { '--post-tone': post.backgroundTone } : undefined}
+    >
       <header className="post-head">
         <a className="mini-avatar" href="#top" onClick={scrollDopeTop} data-frag="dot" aria-label="Профиль ONEDOPEA">
           <AsciiCatAvatar mini active={active && isVisible} />
         </a>
         <div className="post-author" data-frag="lines"><strong>{post.author}</strong><span>{post.date}</span></div>
-        <button className="more-button" aria-label="Другие действия">•••</button>
+        <div className="post-more" ref={moreRef}>
+          <button
+            className="more-button"
+            type="button"
+            aria-label="Другие действия"
+            aria-haspopup="menu"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+          >•••</button>
+          {moreOpen && (
+            <div className="post-more-menu" role="menu">
+              <button className="post-more-menu-item" type="button" role="menuitem" onClick={share}>
+                <Icon name="share" /> Поделиться ссылкой
+              </button>
+            </div>
+          )}
+        </div>
       </header>
       <div className="post-media">{children}</div>
       <div className="social-row" aria-label="Действия с публикацией">
