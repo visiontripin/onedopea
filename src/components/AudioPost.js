@@ -230,8 +230,8 @@ export default function AudioPost({ post }) {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const activeTrack = tracks[activeIndex] || tracks[0];
-  const nextTrack = tracks[activeIndex + 1];
 
+  const audioPostRef = useRef(null);
   const audioRef = useRef(null);
   const iframeRef = useRef(null);
   const widgetRef = useRef(null);
@@ -243,6 +243,7 @@ export default function AudioPost({ post }) {
   tracksRef.current = tracks;
 
   const [playing, setPlaying] = useState(false);
+  const [soundCloudRequestUrl, setSoundCloudRequestUrl] = useState('');
   const [widgetReady, setWidgetReady] = useState(false);
   const [widgetError, setWidgetError] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -253,6 +254,7 @@ export default function AudioPost({ post }) {
   const [coverAccent, setCoverAccent] = useState('#788fe2');
 
   const usesSoundCloud = !activeTrack.mediaUrl && Boolean(activeTrack.soundcloudUrl);
+  const shouldLoadSoundCloud = usesSoundCloud && soundCloudRequestUrl === activeTrack.soundcloudUrl;
   const resolvedCover = !coverFailed ? post.coverUrl || dynamicCoverUrl : '';
 
   useEffect(() => {
@@ -282,7 +284,26 @@ export default function AudioPost({ post }) {
   }
 
   useEffect(() => {
-    if (!usesSoundCloud || !iframeRef.current) return;
+    if (!usesSoundCloud || shouldLoadSoundCloud) return undefined;
+    const container = audioPostRef.current;
+    if (!container) return undefined;
+    const soundCloudUrl = activeTrack.soundcloudUrl;
+    if (typeof IntersectionObserver === 'undefined') {
+      setSoundCloudRequestUrl(soundCloudUrl);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setSoundCloudRequestUrl(soundCloudUrl);
+        observer.disconnect();
+      }
+    }, { rootMargin: '320px 0px' });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [usesSoundCloud, activeTrack.soundcloudUrl, shouldLoadSoundCloud]);
+
+  useEffect(() => {
+    if (!usesSoundCloud || !shouldLoadSoundCloud || !iframeRef.current) return;
     let active = true;
     let widget;
     let widgetDuration = 0;
@@ -355,7 +376,7 @@ export default function AudioPost({ post }) {
       widgetRef.current = null;
       widgetControllerRef.current = null;
     };
-  }, [usesSoundCloud, activeTrack.soundcloudUrl, activeIndex, tracks.length, post.coverUrl]);
+  }, [usesSoundCloud, shouldLoadSoundCloud, activeTrack.soundcloudUrl, activeIndex, tracks.length, post.coverUrl]);
 
   useEffect(() => {
     if (usesSoundCloud || !activeTrack.mediaUrl || !pendingAutoPlayRef.current) return;
@@ -419,15 +440,14 @@ export default function AudioPost({ post }) {
     : undefined;
 
   return (
-    <div className="audio-post" style={{ '--wave-accent': coverAccent }}>
-      {!usesSoundCloud && nextTrack?.mediaUrl && <link rel="preload" as="audio" href={nextTrack.mediaUrl} fetchPriority="low" />}
+    <div className="audio-post" ref={audioPostRef} style={{ '--wave-accent': coverAccent }}>
       {activeTrack.mediaUrl && (
         <audio
           key={activeTrack.mediaUrl}
           ref={audioRef}
           src={activeTrack.mediaUrl}
           crossOrigin="anonymous"
-          preload="auto"
+          preload="none"
           loop={tracks.length === 1}
           onTimeUpdate={(event) => {
             const audio = event.currentTarget;
@@ -444,7 +464,7 @@ export default function AudioPost({ post }) {
         />
       )}
 
-      {usesSoundCloud && (
+      {shouldLoadSoundCloud && (
         <iframe
           key={activeTrack.soundcloudUrl}
           ref={iframeRef}
