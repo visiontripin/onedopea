@@ -429,7 +429,6 @@ export default function UniversePage({ active = false, onBackToPills }) {
             <div className="u-wave-bars" aria-hidden="true">
               {WAVE.map(([h, d], i) => <i key={i} style={{ '--h': `${h}px`, '--d': `${d}s` }} />)}
             </div>
-            <a className="u-music-link" href="https://soundcloud.com/onedopea" target="_blank" rel="noreferrer" data-frag="chip">Discover the sound ↗</a>
           </div>
         </section>
 

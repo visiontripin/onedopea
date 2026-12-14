@@ -11,6 +11,22 @@ import { ensureThreeLoaded, mountCapsulesEngine, SEGMENT_CONFIG } from '@/lib/ca
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
+function isAmenAlbum(post) {
+  if (post.id === 'botcontrol-audio') return true;
+  if ((post.kind || post.type) !== 'audio') return false;
+  const albumTitle = post.albumTitle || post.album_title || '';
+  const albumUrl = post.albumUrl || post.album_url || '';
+  const caption = post.caption || '';
+  return /amen/i.test(albumTitle) || /\/sets\/amen(?:[/?#]|$)/i.test(albumUrl) || /\bamen\s*[—-]\s*ep\b/i.test(caption);
+}
+
+function isSoundCloudOnlyAudio(post) {
+  if ((post.kind || post.type) !== 'audio') return false;
+  const hasLocalAudio = Boolean(post.mediaUrl || post.media_url || post.tracks?.some((track) => track.mediaUrl || track.media_url));
+  const hasSoundCloudSource = Boolean(post.soundcloudUrl || post.soundcloud_url || post.tracks?.some((track) => track.soundcloudUrl || track.soundcloud_url));
+  return !hasLocalAudio && hasSoundCloudSource;
+}
+
 export default function V3Experience({ posts: initialPosts }) {
   const [worldTheme, setWorldTheme] = useState('default');
   const [visibleStage, setVisibleStage] = useState('default');
@@ -115,11 +131,18 @@ export default function V3Experience({ posts: initialPosts }) {
       .order('created_at', { ascending: false })
       .then(({ data }) => {
         if (active && data?.length) {
-          const remote = data.map((post) => ({
+          const remote = data
+            .filter((post) => !isAmenAlbum(post) && !isSoundCloudOnlyAudio(post))
+            .map((post) => ({
             ...post,
             type: post.kind,
             mediaUrl: post.media_url,
-            soundcloudUrl: post.soundcloud_url,
+            tracks: post.tracks?.filter((track) => track.mediaUrl || track.media_url).map((track) => ({
+              ...track,
+              mediaUrl: track.mediaUrl || track.media_url,
+              soundcloudUrl: undefined,
+              shareUrl: undefined,
+            })),
             svgMarkup: post.svg_markup,
             likes: post.likes ?? 0,
             comments: post.comments ?? 0,
