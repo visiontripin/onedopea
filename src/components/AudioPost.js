@@ -23,16 +23,65 @@ function upgradeArtworkUrl(url) {
   return url.replace(/-large\.(jpg|png)$/i, '-t500x500.$1');
 }
 
-function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek }) {
+function readArtworkAccent(url, onColor) {
+  if (!url || typeof window === 'undefined') return undefined;
+  let cancelled = false;
+  const image = new Image();
+  image.crossOrigin = 'anonymous';
+  image.onload = () => {
+    if (cancelled) return;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 28;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.drawImage(image, 0, 0, 28, 28);
+      const pixels = context.getImageData(0, 0, 28, 28).data;
+      const bins = new Map();
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i] / 255, g = pixels[i + 1] / 255, b = pixels[i + 2] / 255;
+        if (pixels[i + 3] < 180) continue;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const saturation = max ? (max - min) / max : 0;
+        if (saturation < 0.16 || max < 0.12 || max > 0.96) continue;
+        const key = [r, g, b].map((value) => Math.round(value * 7)).join(',');
+        const bin = bins.get(key) || { r: 0, g: 0, b: 0, count: 0, saturation: 0 };
+        bin.r += r; bin.g += g; bin.b += b; bin.count += 1; bin.saturation += saturation;
+        bins.set(key, bin);
+      }
+      const best = [...bins.values()].sort((a, b) => b.count * (1 + b.saturation / b.count) - a.count * (1 + a.saturation / a.count))[0];
+      if (!best) return;
+      const average = [best.r, best.g, best.b].map((value) => value / best.count);
+      const brightest = Math.max(...average);
+      const lift = brightest < 0.58 ? 0.72 / Math.max(brightest, 0.01) : 0.92;
+      const [red, green, blue] = average.map((value) => Math.round(Math.min(1, value * lift) * 255));
+      onColor(`#${[red, green, blue].map((value) => value.toString(16).padStart(2, '0')).join('')}`);
+    } catch {
+      // Some artwork CDNs do not grant canvas read access; keep the neutral fallback.
+    }
+  };
+  image.src = url;
+  return () => {
+    cancelled = true;
+    image.onload = null;
+  };
+}
+
+function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgressChange, accentColor = '#788fe2' }) {
   const canvasRef = useRef(null);
+  const drawRef = useRef(null);
   const progressRef = useRef(progress);
+  const accentRef = useRef(accentColor);
   const [imageFailed, setImageFailed] = useState(false);
   progressRef.current = progress;
+  accentRef.current = accentColor;
 
   useEffect(() => setImageFailed(false), [waveformUrl]);
 
   useEffect(() => {
-    if (waveformUrl && !imageFailed) return;
+    if (waveformUrl && !imageFailed) {
+      drawRef.current = null;
+      return undefined;
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const audio = audioRef.current;
@@ -70,6 +119,7 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek }) {
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       context.clearRect(0, 0, width, height);
       if (analyser) analyser.getByteFrequencyData(frequencyData);
+      const playbackProgress = audio?.duration ? audio.currentTime / audio.duration : progressRef.current;
       const count = Math.max(1, Math.floor(width / 4.2));
       const gap = 2;
       const barWidth = Math.max(1.4, (width - count * gap) / count);
@@ -80,17 +130,18 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek }) {
         const barHeight = Math.max(4, (0.14 + sample * 0.82) * height);
         const x = i * (barWidth + gap);
         const y = (height - barHeight) / 2;
-        context.fillStyle = i / count <= progressRef.current ? '#788fe2' : '#d9dfef';
+        context.fillStyle = i / count <= playbackProgress ? accentRef.current : '#d9dfef';
         context.beginPath();
         context.roundRect(x, y, barWidth, barHeight, barWidth);
         context.fill();
       }
-      if ((analyser && audio && !audio.paused) || (onSeek && !waveformUrl)) frame = requestAnimationFrame(draw);
+      if ((audio && !audio.paused) || (onSeek && !waveformUrl)) frame = requestAnimationFrame(draw);
     };
     const redraw = () => {
       cancelAnimationFrame(frame);
       draw();
     };
+    drawRef.current = redraw;
     const resume = () => {
       audioContext?.resume();
       redraw();
@@ -110,12 +161,18 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek }) {
       audio?.removeEventListener('play', resume);
       audio?.removeEventListener('pause', stop);
       audioContext?.close();
+      drawRef.current = null;
     };
   }, [audioRef, src, waveformUrl, imageFailed]);
+
+  useEffect(() => {
+    drawRef.current?.();
+  }, [progress, accentColor]);
 
   function seek(event) {
     const rect = event.currentTarget.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    onProgressChange?.(ratio);
     if (onSeek) {
       onSeek(ratio);
       return;
@@ -180,6 +237,10 @@ export default function AudioPost({ post }) {
   const widgetRef = useRef(null);
   const widgetControllerRef = useRef(null);
   const pendingAutoPlayRef = useRef(false);
+  const activeIndexRef = useRef(activeIndex);
+  const tracksRef = useRef(tracks);
+  activeIndexRef.current = activeIndex;
+  tracksRef.current = tracks;
 
   const [playing, setPlaying] = useState(false);
   const [widgetReady, setWidgetReady] = useState(false);
@@ -189,18 +250,42 @@ export default function AudioPost({ post }) {
   const [waveformUrl, setWaveformUrl] = useState('');
   const [dynamicCoverUrl, setDynamicCoverUrl] = useState('');
   const [coverFailed, setCoverFailed] = useState(false);
+  const [coverAccent, setCoverAccent] = useState('#788fe2');
 
   const usesSoundCloud = !activeTrack.mediaUrl && Boolean(activeTrack.soundcloudUrl);
   const resolvedCover = !coverFailed ? post.coverUrl || dynamicCoverUrl : '';
 
   useEffect(() => {
+    setCoverAccent('#788fe2');
+    return readArtworkAccent(resolvedCover, setCoverAccent);
+  }, [resolvedCover]);
+
+  useEffect(() => {
     setCoverFailed(false);
   }, [post.coverUrl]);
+
+  function advanceToNext() {
+    const nextIndex = activeIndexRef.current + 1;
+    if (nextIndex >= tracksRef.current.length) {
+      pendingAutoPlayRef.current = false;
+      setPlaying(false);
+      setProgress(0);
+      setLocalProgress(0);
+      return;
+    }
+    pendingAutoPlayRef.current = true;
+    setPlaying(false);
+    setProgress(0);
+    setLocalProgress(0);
+    setWaveformUrl('');
+    setActiveIndex(nextIndex);
+  }
 
   useEffect(() => {
     if (!usesSoundCloud || !iframeRef.current) return;
     let active = true;
     let widget;
+    let widgetDuration = 0;
     setWidgetReady(false);
     setWidgetError(false);
 
@@ -225,6 +310,9 @@ export default function AudioPost({ post }) {
           if (!active) return;
           setWidgetReady(true);
           loadTrackMetadata();
+          widget.getDuration((duration) => {
+            if (active && Number.isFinite(duration) && duration > 0) widgetDuration = duration;
+          });
           if (pendingAutoPlayRef.current) {
             pendingAutoPlayRef.current = false;
             widget.play();
@@ -242,17 +330,13 @@ export default function AudioPost({ post }) {
         widget.bind(Widget.Events.FINISH, () => {
           releaseAudio(widgetControllerRef.current);
           if (!active) return;
-          setPlaying(false);
-          setProgress(0);
-          if (activeIndex + 1 < tracks.length) {
-            pendingAutoPlayRef.current = true;
-            setWaveformUrl('');
-            setActiveIndex(activeIndex + 1);
-          }
+          advanceToNext();
         });
         widget.bind(Widget.Events.PLAY_PROGRESS, (event) => {
-          if (active && event.duration) {
-            setProgress(Math.max(0, Math.min(1, event.currentPosition / event.duration)));
+          const duration = event?.duration || widgetDuration;
+          const currentPosition = event?.currentPosition;
+          if (active && duration > 0 && Number.isFinite(currentPosition)) {
+            setProgress(Math.max(0, Math.min(1, currentPosition / duration)));
           }
         });
       })
@@ -283,7 +367,7 @@ export default function AudioPost({ post }) {
       releaseAudio(audio);
       setPlaying(false);
     });
-  }, [usesSoundCloud, activeTrack.mediaUrl]);
+  }, [usesSoundCloud, activeTrack.mediaUrl, activeIndex]);
 
   function togglePlayback() {
     if (usesSoundCloud) {
@@ -325,16 +409,17 @@ export default function AudioPost({ post }) {
   }
 
   function seekSoundCloud(ratio) {
+    setProgress(ratio);
     const widget = widgetRef.current;
     if (widget) widget.getDuration((duration) => widget.seekTo(duration * ratio));
   }
 
   const iframeSrc = usesSoundCloud
-    ? `https://w.soundcloud.com/player/?url=${encodeURIComponent(activeTrack.soundcloudUrl)}&auto_play=false&hide_related=true&visual=false&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&sharing=false&download=false&buying=false&liking=false&show_playcount=false`
+    ? `https://w.soundcloud.com/player/?url=${encodeURIComponent(activeTrack.soundcloudUrl)}&auto_play=${pendingAutoPlayRef.current ? 'true' : 'false'}&hide_related=true&visual=false&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&sharing=false&download=false&buying=false&liking=false&show_playcount=false`
     : undefined;
 
   return (
-    <div className="audio-post">
+    <div className="audio-post" style={{ '--wave-accent': coverAccent }}>
       {!usesSoundCloud && nextTrack?.mediaUrl && <link rel="preload" as="audio" href={nextTrack.mediaUrl} fetchPriority="low" />}
       {activeTrack.mediaUrl && (
         <audio
@@ -349,14 +434,8 @@ export default function AudioPost({ post }) {
             if (audio.duration) setLocalProgress(audio.currentTime / audio.duration);
           }}
           onEnded={() => {
-            setPlaying(false);
             releaseAudio(audioRef.current);
-            if (activeIndex + 1 < tracks.length) {
-              pendingAutoPlayRef.current = true;
-              setProgress(0);
-              setLocalProgress(0);
-              setActiveIndex((index) => index + 1);
-            }
+            advanceToNext();
           }}
           onPause={() => {
             setPlaying(false);
@@ -439,6 +518,8 @@ export default function AudioPost({ post }) {
         waveformUrl={waveformUrl}
         progress={usesSoundCloud ? progress : localProgress}
         onSeek={usesSoundCloud ? seekSoundCloud : undefined}
+        onProgressChange={usesSoundCloud ? undefined : setLocalProgress}
+        accentColor={coverAccent}
       />
 
       {post.albumUrl && (
