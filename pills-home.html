@@ -346,6 +346,24 @@ function drawFigure(t, dt) {
     const layerIn = p.name === 'nose' ? faceIn : pillsIn;
     x.globalAlpha = Math.min(1, (.24 + breath + .34*p.hover + .4*p.press) * CFG.glow * p.gk) * layerIn;
     x.drawImage(SPR[p.col], cx - r, cy - r, r*2, r*2);
+    if (!REDUCED_MOTION) {
+      const rgb = WAVE_RGB[p.col];
+      const baseX = (p.name === 'nose' ? 24 : 47) * S.k;
+      const baseY = (p.name === 'nose' ? 16 : 42) * S.k;
+      x.save();
+      x.globalCompositeOperation = 'lighter';
+      x.filter = 'blur(15px)';
+      x.strokeStyle = `rgb(${rgb})`;
+      x.lineWidth = 2.4;
+      for (let wave = 0; wave < 2; wave++) {
+        const phase = (t*.78 + p.phase*.09 + wave*.5) % 1;
+        x.globalAlpha = (1-phase) * (.18 + .18*p.hover + .28*p.press) * layerIn;
+        x.beginPath();
+        x.ellipse(cx, cy, baseX + phase*15, baseY + phase*15, 0, 0, TAU);
+        x.stroke();
+      }
+      x.restore();
+    }
   }
   x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
 
@@ -402,7 +420,24 @@ function drawFigure(t, dt) {
 }
 
 /* ---------------------------- ascii cat --------------------------- */
-/* density ramp (sparse → dense), built only from the allowed glyphs  */
+/* Density ramp (sparse → dense), built only from the allowed glyphs. */
+const WAVE_RGB = { blue:'70,140,255', red:'255,96,72', green:'90,255,160' };
+const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function controlRegions() {
+  const region = (name, cx, cy, scale = .62) => {
+    const sp = META[name];
+    return { x:X(cx), y:Y(cy), rx:Math.max(13, sp.w*S.k*scale), ry:Math.max(13, sp.h*S.k*scale) };
+  };
+  return [
+    region('pillB', META.pillB.cx + P.pB.x, META.pillB.cy + P.pB.y, .62),
+    region('pillR', META.pillR.cx + P.pR.x, META.pillR.cy + P.pR.y, .62),
+    region('nose', META.nose.cx, META.nose.cy + P.hdy, .8),
+    region('eyeL', META.eyeL.cx, META.eyeL.cy + P.hdy, .62),
+    region('eyeR', META.eyeR.cx, META.eyeR.cy + P.hdy, .62),
+    region('pawL', META.pawL.cx, META.pawL.cy + P.wL.y, .62),
+    region('pawR', META.pawR.cx, META.pawR.cy + P.wR.y, .62),
+  ];
+}
 const RAMP  = '._:"=-<>¦|+*ﾑ8Z';
 const DENSE = '8Z0ﾑﾐ';                       // backing / detail glyphs for dark cells
 const Ascii = {
@@ -486,8 +521,9 @@ const Ascii = {
     x.clearRect(0, 0, S.W, S.H);
     x.textAlign = 'center'; x.textBaseline = 'middle';
     let font = -1, color = -1;
-    // Analyse already indexes cells with visible figure coverage. Draw only those,
-    // instead of scanning the whole grid and then dropping every other glyph on mobile.
+    const controls = controlRegions();
+    // Extra micro-glyphs are restricted to clickable eyes, paws, pills and the nose.
+    // Analyse already indexes cells with visible figure coverage, so no empty grid is scanned.
     for (let k = 0; k < this.occupied.length; k++) {
       const i = this.occupied[k];
       if (this.torn[i]) continue;                       // carried off by the wind
@@ -496,15 +532,18 @@ const Ascii = {
       if (v < .3) continue;
       const gx = i % GX, gy = (i / GX) | 0;
       const px = this.rx + (gx + .5) * this.cw, py = this.ry + (gy + .5) * this.ch;
+      const control = controls.some(r => Math.abs(px-r.x) <= r.rx && Math.abs(py-r.y) <= r.ry &&
+        ((px-r.x)/r.rx)**2 + ((py-r.y)/r.ry)**2 <= 1);
+      const sparkle = control ? .48 + .52*Math.abs(Math.sin(t*(7.5 + this.sp[i]*3) + this.ph[i])) : 1;
       if (this.sz[i] !== font) { font = this.sz[i]; x.font = this.fonts[font]; }
 
       const sat = this.cl[i] !== 0;               // saturated pixel → a capsule, keep its colour
       if (!sat && this.lm[i] < .275) {
         /* dark detail: white backing glyph + black glyph on top */
-        x.globalAlpha = Math.min(1, v * .92);
+        x.globalAlpha = Math.min(1, v * .92) * sparkle;
         x.fillStyle = '#ffffff';
         x.fillText(DENSE[(gx*7 + gy*13) % DENSE.length], px, py);
-        x.globalAlpha = Math.min(1, v);
+        x.globalAlpha = Math.min(1, v) * sparkle;
         x.fillStyle = '#000000';
         x.fillText(DENSE[(gx*5 + gy*11 + 3) % DENSE.length], px, py);
         color = -1;
@@ -515,15 +554,25 @@ const Ascii = {
         if (t > this.nx[i]) {                             // glyph change ×swapSpeed
           const near = clamp(((u * (RAMP.length - 1)) | 0) + ((Math.random() * 5) | 0) - 2, 0, RAMP.length - 1);
           this.gl[i] = near;
-          this.nx[i] = t + swapDelay(SWAP_CAT);
+          this.nx[i] = t + (control ? rnd(.09, .34) : swapDelay(SWAP_CAT));
         }
         const ci = (clamp(.5 + .5 * Math.sin(t*.15 + gx*.06 + gy*.05 + this.ph[i]*.3)) * 47) | 0;
         const key = this.cl[i] * 100 + ci;
         if (key !== color) { color = key; x.fillStyle = LUTS[this.cl[i]][ci]; }
-        const alpha = Math.min(1, v * (.6 + .4 * u));
+        const alpha = Math.min(1, v * (.6 + .4 * u)) * sparkle;
         if (alpha < .05) continue;
         x.globalAlpha = alpha;
         x.fillText(RAMP[this.gl[i]], px, py);
+      }
+      if (control) {
+        // Three staggered glyphs per covered pixel make the clickable details visibly denser.
+        const baseFill = x.fillStyle;
+        x.font = `400 ${Math.max(4, this.cw*.7).toFixed(1)}px "PesoKana",ui-monospace,monospace`;
+        x.fillStyle = baseFill;
+        x.globalAlpha = Math.min(1, v * (.48 + .52*sparkle));
+        x.fillText(RAMP[(this.gl[i] + gx*3 + gy*5 + 2) % RAMP.length], px - this.cw*.28, py + this.ch*.12);
+        x.fillText(RAMP[(this.gl[i] + gx*7 + gy*2 + 5) % RAMP.length], px + this.cw*.28, py - this.ch*.12);
+        x.font = this.fonts[this.sz[i]];
       }
     }
     x.globalAlpha = 1;
@@ -802,9 +851,22 @@ function moveThroughAscii(kind, origin) {
   document.body.appendChild(canvas);
   const ctx = canvas.getContext('2d', { alpha: true });
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration = reducedMotion ? 520 : 2050;
   const cellW = 16, cellH = 19;
+  const denseW = 9, denseH = 11;
   const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZｱｲｳｴｵ<>[]{}/*+=#%';
-  let width = 0, height = 0, cells = [], started = 0;
+  let width = 0, height = 0, cells = [], denseCells = [], started = 0;
+  const makeCells = (stepX, stepY, x0, y0) => {
+    const result = [];
+    for (let y = stepY / 2; y < height; y += stepY) {
+      for (let x = stepX / 2; x < width; x += stepX) {
+        result.push({ x, y, distance: Math.hypot(x - x0, y - y0) });
+      }
+    }
+    result.sort((a, b) => a.distance - b.distance);
+    return result;
+  };
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
@@ -813,14 +875,10 @@ function moveThroughAscii(kind, origin) {
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const x0 = origin?.x || width / 2, y0 = origin?.y || height / 2;
-    cells = [];
-    for (let y = cellH / 2; y < height + cellH; y += cellH) {
-      for (let x = cellW / 2; x < width + cellW; x += cellW) {
-        cells.push({ x, y, distance: Math.hypot((x - x0) / width, (y - y0) / height) });
-      }
-    }
-    cells.sort((a, b) => a.distance - b.distance);
+    const x0 = Math.max(0, Math.min(width, origin?.x ?? width / 2));
+    const y0 = Math.max(0, Math.min(height, origin?.y ?? height / 2));
+    cells = makeCells(cellW, cellH, x0, y0);
+    denseCells = makeCells(denseW, denseH, x0, y0);
   }
   resize();
   window.addEventListener('resize', resize);
@@ -832,25 +890,39 @@ function moveThroughAscii(kind, origin) {
   }
   function draw(now) {
     if (!started) started = now;
-    const progress = clamp01((now - started) / 2050);
-    const spread = easeOut(Math.min(1, progress / 0.60));
-    const count = Math.floor(cells.length * spread);
-    const pigment = easeOut((progress - 0.58) / 0.14);
-    const morph = easeOut((progress - 0.72) / 0.25);
+    const progress = clamp01((now - started) / duration);
+    const firstPhase = easeOut(Math.min(1, progress / .44)) * .35;
+    const secondPhase = easeOut(Math.max(0, (progress - .44) / .56));
+    const coverage = progress < .44 ? firstPhase : .35 + .65 * secondPhase;
+    const count = Math.floor(cells.length * coverage);
+    const extraCount = Math.floor(denseCells.length * secondPhase * .25);
+    const size = progress < .44 ? 13 : 13 + 9 * secondPhase;
+    const pigment = secondPhase * .72;
+    const morph = easeOut((secondPhase - .4) / .6);
+
     ctx.clearRect(0, 0, width, height);
     if (pigment > 0) {
       ctx.globalAlpha = pigment;
       ctx.fillStyle = mixHex(palette.source, palette.target, morph);
       ctx.fillRect(0, 0, width, height);
     }
-    ctx.globalAlpha = 1 - pigment;
     ctx.fillStyle = palette.source;
-    ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(size)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
     for (let i = 0; i < count; i++) {
       const cell = cells[i];
-      ctx.fillText(chars[(i * 17 + Math.floor(now / 75)) % chars.length], cell.x, cell.y);
+      const flicker = .54 + .46 * Math.abs(Math.sin(now * .013 + i * 9.71));
+      ctx.globalAlpha = flicker;
+      ctx.fillText(chars[(i * 17 + Math.floor(now / 58)) % chars.length], cell.x, cell.y);
+    }
+    if (extraCount > 0) {
+      ctx.font = `600 ${Math.max(8, Math.round(10 + 5 * secondPhase))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      for (let i = 0; i < extraCount; i++) {
+        const cell = denseCells[i];
+        ctx.globalAlpha = .38 + .62 * Math.abs(Math.sin(now * .019 + i * 4.17));
+        ctx.fillText(chars[(i * 7 + Math.floor(now / 47)) % chars.length], cell.x, cell.y);
+      }
     }
     ctx.globalAlpha = 1;
     if (progress < 1) requestAnimationFrame(draw);
