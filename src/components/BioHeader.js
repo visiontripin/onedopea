@@ -41,7 +41,7 @@ export default function BioHeader({
       </div>
 
       <div className="bio-main">
-        <div className="profile-orb" data-frag="dot" role="img" aria-label="Кот ONEDOPEA">
+        <div className="profile-orb" data-frag="dot" role="group" aria-label="Интерактивный ASCII-кот ONEDOPEA">
           <AsciiCatAvatar active={active} />
           <i aria-hidden="true" /><b aria-hidden="true" />
         </div>
