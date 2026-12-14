@@ -5,3 +5,5 @@
 - Added a heavily blurred, full-card backdrop from each post's own cover artwork.
 - Regenerated the checked-in GitHub Pages export so published files include the mobile share control and artwork backdrops.
 - Connected REPRISED tracks to local MP3 files and saved the embedded release artwork locally.
+- Restored the static light post-card background and removed the full-card cover blur.
+- Put the share action back inside the three-dot dropdown menu.

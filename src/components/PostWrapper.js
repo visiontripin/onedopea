@@ -6,17 +6,6 @@ import AsciiCatAvatar from './AsciiCatAvatar';
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const resolveHref = (raw) => (raw && raw.startsWith('/') ? `${basePath}${raw}` : raw);
 
-function getPostArtworkUrl(post) {
-  const featuredArtwork = post.artworks?.find((artwork) => artwork?.kind === 'dashboard' && (artwork.src || artwork.url));
-  const firstArtwork = post.artworks?.find((artwork) => typeof artwork === 'string' || artwork?.src || artwork?.url);
-  const rawUrl = post.coverUrl || post.cover_url || post.poster || post.thumbnailUrl || post.thumbnail_url ||
-    post.imageUrl || post.image_url || featuredArtwork?.src || featuredArtwork?.url ||
-    (typeof firstArtwork === 'string' ? firstArtwork : firstArtwork?.src || firstArtwork?.url) || post.mediaUrl || post.media_url;
-  if (typeof rawUrl !== 'string' || !rawUrl) return '';
-  if (rawUrl.startsWith('/') && basePath && rawUrl !== basePath && !rawUrl.startsWith(`${basePath}/`)) return `${basePath}${rawUrl}`;
-  return rawUrl;
-}
-
 function Icon({ name }) {
   const paths = {
     heart: <path d="M20.8 4.7a5.4 5.4 0 0 0-7.6 0L12 5.9l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6l1.2 1.2L12 21l7.6-7.5 1.2-1.2a5.4 5.4 0 0 0 0-7.6Z" />,
@@ -36,10 +25,11 @@ export default function PostWrapper({ post, children, active = true }) {
   const [comment, setComment] = useState('');
   const [commentsAdded, setCommentsAdded] = useState([]);
   const [shareFeedback, setShareFeedback] = useState(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const articleRef = useRef(null);
+  const moreRef = useRef(null);
   const feedbackTimerRef = useRef(null);
-  const backdropUrl = getPostArtworkUrl(post);
 
   useEffect(() => {
     const article = articleRef.current;
@@ -48,6 +38,22 @@ export default function PostWrapper({ post, children, active = true }) {
     observer.observe(article);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    function closeOnOutsideClick(event) {
+      if (!moreRef.current?.contains(event.target)) setMoreOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setMoreOpen(false);
+    }
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [moreOpen]);
 
   useEffect(() => () => window.clearTimeout(feedbackTimerRef.current), []);
 
@@ -61,6 +67,7 @@ export default function PostWrapper({ post, children, active = true }) {
     const url = new URL(`${basePath}/experience/`, window.location.origin);
     url.searchParams.set('style', 'dope');
     url.hash = post.id;
+    setMoreOpen(false);
 
     if (typeof navigator.share === 'function') {
       try {
@@ -99,15 +106,28 @@ export default function PostWrapper({ post, children, active = true }) {
       data-frag="panel"
       data-visible={isVisible ? 'true' : 'false'}
     >
-      {backdropUrl && <div className="post-card-backdrop" aria-hidden="true"><img src={backdropUrl} alt="" loading="lazy" decoding="async" /></div>}
       <header className="post-head">
         <a className="mini-avatar" href="#top" onClick={scrollDopeTop} data-frag="dot" aria-label="Профиль ONEDOPEA">
           <AsciiCatAvatar mini active={active && isVisible} />
         </a>
         <div className="post-author" data-frag="lines"><strong>{post.author}</strong><span>{post.date}</span></div>
-        <button className="more-button post-header-share" type="button" aria-label="Поделиться публикацией" onClick={share}>
-          <Icon name="share" />
-        </button>
+        <div className="post-more" ref={moreRef}>
+          <button
+            className="more-button"
+            type="button"
+            aria-label="Другие действия"
+            aria-haspopup="menu"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+          >•••</button>
+          {moreOpen && (
+            <div className="post-more-menu" role="menu">
+              <button className="post-more-menu-item" type="button" role="menuitem" onClick={share}>
+                <Icon name="share" /> Поделиться
+              </button>
+            </div>
+          )}
+        </div>
       </header>
       {shareFeedback && (
         <div className="post-share-feedback" role="status" aria-live="polite">
