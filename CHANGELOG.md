@@ -1,6 +1,6 @@
 # Changelog
 
 ## 2026-12-12
-- Added a share action to post menus; shared links open the experience feed directly at the selected post.
-- Tinted the REPRISED release card and media area to match its cover.
+- Made post sharing a one-tap action: use the native share sheet on mobile, copy with visible feedback otherwise; links open the selected post directly.
+- Added a heavily blurred, full-card backdrop from each post's own cover artwork.
 - Connected REPRISED tracks to local MP3 files and saved the embedded release artwork locally.
