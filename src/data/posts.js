@@ -1,3 +1,5 @@
+import { basePath } from '@/lib/site-path';
+
 export const demoPosts = [
   {
     id: 'reprised-ep',
@@ -6,14 +8,14 @@ export const demoPosts = [
     date: 'Новый релиз • 12 декабря 2026',
     caption: 'REPRISED — релиз ONE DOPE: STUMP YOUR FEED 2 соединяет Drum & Bass, Phonk и Hip-Hop в сатирическом высказывании о бесконечной ленте и экономике внимания.',
     tags: ['reprised', 'stumpyourfeed', 'dnb', 'phonk', 'hiphop', 'soundcloud'],
-    coverUrl: 'https://i1.sndcdn.com/artworks-GDxysnKzjKGCq4A5-5fuvkQ-t500x500.jpg',
+    coverUrl: `${basePath}/audio/reprised/cover.jpg`,
     coverAlt: 'ONE DOPE — обложка релиза Reprised',
     audioBy: 'ONE DOPE',
     albumUrl: 'https://soundcloud.com/onedopea/sets/reprised',
     albumTitle: 'REPRISED',
     tracks: [
-      { id: 'stump-your-feed-2', title: 'Stump your feed 2', subtitle: 'ONE DOPE · REPRISED', soundcloudUrl: 'https://soundcloud.com/onedopea/stump-your-feed-2-2', shareUrl: 'https://soundcloud.com/onedopea/stump-your-feed-2-2?in=onedopea/sets/reprised' },
-      { id: 'reprised-coda', title: 'Reprised coda', subtitle: 'ONE DOPE · REPRISED', soundcloudUrl: 'https://soundcloud.com/onedopea/reprised-coda-1', shareUrl: 'https://soundcloud.com/onedopea/reprised-coda-1?in=onedopea/sets/reprised' },
+      { id: 'stump-your-feed-2', title: 'Stump your feed 2', subtitle: 'ONE DOPE · REPRISED', mediaUrl: `${basePath}/audio/reprised/stump-your-feed-2.mp3`, soundcloudUrl: 'https://soundcloud.com/onedopea/stump-your-feed-2-2', shareUrl: 'https://soundcloud.com/onedopea/stump-your-feed-2-2?in=onedopea/sets/reprised' },
+      { id: 'reprised-coda', title: 'Reprised coda', subtitle: 'ONE DOPE · REPRISED', mediaUrl: `${basePath}/audio/reprised/reprised-coda.mp3`, soundcloudUrl: 'https://soundcloud.com/onedopea/reprised-coda-1', shareUrl: 'https://soundcloud.com/onedopea/reprised-coda-1?in=onedopea/sets/reprised' },
     ],
     likes: 0,
     comments: 0,
