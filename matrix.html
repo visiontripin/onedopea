@@ -452,9 +452,18 @@ body.paused #slide-panel{filter:saturate(.72)}
   .bc-desc{font-size:10px;margin-top:4px}
   .shot-gallery{gap:10px;padding:10px}
 }
+#autoplay-toggle{display:none}
 @media (max-width:640px){
   :root{--nav-size:42px;--nav-offset:8px}
-  #slide-panel{width:calc(100vw - 92px);padding:18px 14px;border-radius:18px}
+  body{touch-action:pan-y}
+  #slide-panel{width:calc(100vw - 24px);padding:18px 14px;border-radius:18px;max-height:calc(100dvh - 100px);touch-action:pan-y}
+  .tv-nav,#hud{display:none!important}
+  #autoplay-toggle{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));z-index:130;display:flex;align-items:center;justify-content:center;min-width:142px;height:42px;padding:0 17px;overflow:hidden;border:1px solid rgba(125,251,164,.5);border-radius:999px;background:rgba(2,12,6,.88);color:#d9ffe6;font:700 10px/1 var(--mono);letter-spacing:.16em;box-shadow:0 0 22px rgba(0,255,85,.15);transform:translateX(-50%);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  #autoplay-toggle[hidden]{display:none!important}
+  .autoplay-progress{position:absolute;inset:0;pointer-events:none}
+  .autoplay-progress i{display:block;height:100%;width:calc(var(--autoplay-progress,0)*100%);background:linear-gradient(90deg,rgba(74,222,128,.03),rgba(74,222,128,.2));transition:width .12s linear}
+  .autoplay-label{position:relative;text-shadow:0 1px 4px #000}
+  #rew{display:none}
   .mlink{min-height:40px;padding:.66rem .95rem;font-size:11px}
   .shot-body{height:92px}
   .shot--tall .shot-body{height:clamp(156px,36vh,220px)}
@@ -560,6 +569,10 @@ body.paused #slide-panel{filter:saturate(.72)}
   <button type="button" class="hud-btn" id="helpBtn" aria-label="Справка" title="Справка / H">?</button>
   <button type="button" class="hud-btn" id="fsBtn" aria-label="Во весь экран" title="Во весь экран / F">⛶</button>
 </div>
+<button type="button" id="autoplay-toggle" aria-pressed="true" hidden>
+  <span class="autoplay-progress" aria-hidden="true"><i></i></span>
+  <span class="autoplay-label">АВТО · 08</span>
+</button>
 
 <button type="button" id="bug" aria-label="Режим ONEDOPEA" title="РЕЖИМ ONEDOPEA // 10С">ONEDOPEA<span class="bug-dot">●</span></button>
 <button type="button" id="rew" aria-label="Перемотка к началу" title="Перемотка к началу">◄◄ ПЕРЕМОТКА</button>
@@ -625,7 +638,8 @@ const zapEl=document.getElementById('zap'),tvOverlay=document.getElementById('tv
       hudEl=document.getElementById('hud'),dotsEl=document.getElementById('ch-dots'),
       pauseBtn=document.getElementById('pauseBtn'),helpBtn=document.getElementById('helpBtn'),
       helpEl=document.getElementById('help'),helpClose=document.getElementById('helpClose'),
-      fsBtn=document.getElementById('fsBtn'),srEl=document.getElementById('sr');
+      fsBtn=document.getElementById('fsBtn'),srEl=document.getElementById('sr'),
+      autoPlayButton=document.getElementById('autoplay-toggle');
 const bootEl=document.getElementById('boot'),bootInner=document.getElementById('boot-inner'),
       bootTitle=document.getElementById('boot-title'),bootBar=document.getElementById('boot-bar'),
       bootPct=document.getElementById('boot-pct'),bootLog=document.getElementById('boot-log'),
@@ -1107,6 +1121,7 @@ const SPECIAL={type:'title',word:'ONEDOPEA',url:'https://t.me/onedopea'};
 /* ══════════ ТАЙМИНГИ ══════════ */
 const BOOT_MS=3000,BOOT_OFF=620;
 const SLIDE_ENTER_MS=2400,SLIDE_HOLD_MS=6200,SLIDE_EXIT_MS=620;
+const MOBILE_AUTOPLAY_MS=8000;
 const H1_STEP=44,H1_SCRAMBLE_TIME=380;
 const LEAD_DELAY_MS=430,LEAD_CHAR_MS=15;
 const SHOT_SHOW_MS=800,CTA_SHOW_MS=1600,SUB_SHOW_MS=1950;
@@ -1131,7 +1146,9 @@ let ctaGlitched=false,stuckWarned=false;
 let bootLetters=[],bootStart=0,bootDone=false,bootPctShown=0,bootLogIdx=-1,bootArmed=false;
 let bugClicks=0,glitchLevel=0,colorTimer=null,modeInt=null,modeEndAt=0;
 let rewStart=0,rewKind='none',rewContentT=0,rewStage2=false,rewSkipContent=false;
-let touchStartX=0,touchStartY=0,currentUrl='';
+let touchStartX=0,touchStartY=0,touchStartInPanel=false,touchStartInteractive=false,touchPanelScrollTop=0,currentUrl='';
+let autoPlayEnabled=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let autoPlayRemaining=MOBILE_AUTOPLAY_MS,autoPlayLastTick=performance.now();
 const sessionStart=Date.now();
 
 const BOOT_LOGS=[[0,'ИНИЦИАЛИЗАЦИЯ ЯДРА…'],[.18,'ЗАГРУЗКА ТАБЛИЦЫ ГЛИФОВ [218]'],[.36,'ЗАГРУЗКА КАНАЛОВ [7]'],
@@ -1144,6 +1161,21 @@ function announce(t){srEl.textContent=t;}
 
 function showToast(text,ms=1000){toastEl.textContent=text;toastEl.classList.add('show');
   if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),ms);}
+function updateMobileAutoplay(now){
+  const isMobile=window.matchMedia('(max-width:640px)').matches;
+  autoPlayButton.hidden=!isMobile||idx<0;
+  const label=autoPlayButton.querySelector('.autoplay-label');
+  if(!isMobile||idx<0){autoPlayLastTick=now;return;}
+  const delta=Math.max(0,now-autoPlayLastTick);
+  autoPlayLastTick=now;
+  if(autoPlayEnabled&&!paused&&!document.hidden)autoPlayRemaining=Math.max(0,autoPlayRemaining-delta);
+  const progress=autoPlayEnabled?1-autoPlayRemaining/MOBILE_AUTOPLAY_MS:0;
+  autoPlayButton.style.setProperty('--autoplay-progress',String(progress));
+  autoPlayButton.setAttribute('aria-pressed',String(autoPlayEnabled));
+  autoPlayButton.setAttribute('aria-label',autoPlayEnabled?'Приостановить автопереход':'Включить автопереход');
+  label.textContent=autoPlayEnabled?'АВТО · '+String(Math.ceil(autoPlayRemaining/1000)).padStart(2,'0'):'АВТО ВЫКЛ';
+  if(autoPlayEnabled&&autoPlayRemaining<=0&&canNavigate())jumpToChannel((idx+1)%ITEMS.length);
+}
 function showOsd(text){osdEl.textContent=text;osdEl.classList.remove('show');void osdEl.offsetWidth;
   osdEl.classList.add('show');if(osdTimer)clearTimeout(osdTimer);osdTimer=setTimeout(()=>osdEl.classList.remove('show'),1500);}
 
@@ -1464,6 +1496,7 @@ function hideTitle(){
 /* ══════════ МАШИНА ЦИКЛА ══════════ */
 function startEnter(i,now){
   idx=i;phase='enter';phaseStart=now;stuckWarned=false;frozen=false;fastExit=false;manualTarget=null;
+  autoPlayRemaining=MOBILE_AUTOPLAY_MS;autoPlayLastTick=performance.now();
   /* на финальном экране матричный дождь полностью выключен */
   rainActive=(i!==-1);
   if(i===-1){drops=[];crumbs=[];cycleFallMultiplier=1;}
@@ -1694,6 +1727,11 @@ function doPrev(){
 function navPulse(btn){btn.classList.remove('pulse');void btn.offsetWidth;btn.classList.add('pulse');}
 nextBtn.addEventListener('click',()=>{navPulse(nextBtn);doNext();});
 prevBtn.addEventListener('click',()=>{navPulse(prevBtn);doPrev();});
+autoPlayButton.addEventListener('click',()=>{
+  autoPlayEnabled=!autoPlayEnabled;
+  autoPlayRemaining=MOBILE_AUTOPLAY_MS;autoPlayLastTick=performance.now();
+  buzz(8);
+});
 [oracleTg,oracleEx,oracleGh,oracleSoundcloud].filter(Boolean).forEach(link=>{
   link.addEventListener('mouseenter',()=>{link.classList.remove('static');void link.offsetWidth;link.classList.add('static');buzz(6);});
   link.addEventListener('animationend',()=>link.classList.remove('static'));
@@ -1725,9 +1763,25 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('mousemove',e=>{
   mouseNX=(e.clientX/window.innerWidth-.5)*2;mouseNY=(e.clientY/window.innerHeight-.5)*2;});
 document.addEventListener('touchstart',e=>{
-  touchStartX=e.changedTouches[0].screenX;touchStartY=e.changedTouches[0].screenY;},{passive:true});
+  const touch=e.changedTouches[0],target=e.target;
+  touchStartX=touch.screenX;touchStartY=touch.screenY;
+  touchStartInPanel=Boolean(target.closest&&target.closest('#slide-panel'));
+  touchStartInteractive=Boolean(target.closest&&target.closest('a,button,input,textarea,select'));
+  touchPanelScrollTop=slidePanel.scrollTop;
+},{passive:true});
 document.addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].screenX-touchStartX,dy=e.changedTouches[0].screenY-touchStartY;
+  const isMobile=window.matchMedia('(max-width:640px)').matches;
+  if(isMobile){
+    if(touchStartInteractive||Math.abs(dy)<52||Math.abs(dy)<=Math.abs(dx)||!canNavigate())return;
+    if(touchStartInPanel){
+      const atStart=touchPanelScrollTop<=4;
+      const atEnd=touchPanelScrollTop+slidePanel.clientHeight>=slidePanel.scrollHeight-4;
+      if((dy<0&&!atEnd)||(dy>0&&!atStart))return;
+    }
+    jumpToChannel((idx+(dy<0?1:ITEMS.length-1))%ITEMS.length);
+    return;
+  }
   if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)){setTimeScale(dy<0?1:-1);return;}
   if(Math.abs(dx)<45)return;
   if(dx<0)doNext();else doPrev();
@@ -1945,6 +1999,7 @@ function loop(rawNow){
   vNow+=dt;
   const now=vNow;
   try{
+    updateMobileAutoplay(rawNow);
     parX+=(mouseNX*7-parX)*.04;parY+=(mouseNY*5-parY)*.04;
     dimFactor=(idx>=0&&idx<ITEMS.length&&(phase==='enter'||phase==='hold'))?.5:1;
 
