@@ -333,10 +333,72 @@ export function mountCapsulesEngine({
                 group.position.set(options.baseX, options.baseY, options.baseZ);
                 scene.add(group);
 
+                // Мерцающий ASCII-слой внутри глянцевой оболочки.
+                const asciiCanvas = document.createElement('canvas');
+                asciiCanvas.width = 512;
+                asciiCanvas.height = 256;
+                const asciiCtx = asciiCanvas.getContext('2d');
+                const asciiTexture = new THREE.CanvasTexture(asciiCanvas);
+                asciiTexture.encoding = THREE.sRGBEncoding;
+                const asciiGlyphs = '01<>[]{}/*+#%';
+                const shellBaseColor = new THREE.Color(options.shellColor).getStyle();
+                let asciiLastPaint = -Infinity;
+                const paintAsciiShell = (time) => {
+                    if (time - asciiLastPaint < 0.075) return;
+                    asciiLastPaint = time;
+                    asciiCtx.clearRect(0, 0, asciiCanvas.width, asciiCanvas.height);
+                    asciiCtx.fillStyle = shellBaseColor;
+                    asciiCtx.fillRect(0, 0, asciiCanvas.width, asciiCanvas.height);
+                    asciiCtx.font = '700 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+                    asciiCtx.textAlign = 'center';
+                    asciiCtx.textBaseline = 'middle';
+                    asciiCtx.fillStyle = options.asciiColor;
+                    asciiCtx.shadowColor = options.glowColor;
+                    asciiCtx.shadowBlur = 15;
+                    for (let row = 0; row < 11; row++) {
+                        for (let col = 0; col < 24; col++) {
+                            const seed = Math.sin(col * 127.1 + row * 311.7 + time * (2.1 + ((col + row) % 5)));
+                            if (seed < -0.56) continue;
+                            asciiCtx.globalAlpha = 0.34 + (0.5 + 0.5 * seed) * 0.62;
+                            const glyph = asciiGlyphs[Math.floor(Math.abs(seed * 997 + time * 7) % asciiGlyphs.length)];
+                            asciiCtx.fillText(glyph, 10 + col * 21.4, 12 + row * 23);
+                        }
+                    }
+                    asciiCtx.globalAlpha = 1;
+                    asciiTexture.needsUpdate = true;
+                };
+                paintAsciiShell(0);
+
+                // Мягкий цветной ореол вокруг капсулы, с пульсацией около 15 px на экране.
+                const glowCanvas = document.createElement('canvas');
+                glowCanvas.width = 256;
+                glowCanvas.height = 192;
+                const glowCtx = glowCanvas.getContext('2d');
+                const glow = glowCtx.createRadialGradient(128, 96, 20, 128, 96, 92);
+                glow.addColorStop(0, options.glowColor);
+                glow.addColorStop(0.48, options.glowColor);
+                glow.addColorStop(1, 'rgba(255,255,255,0)');
+                glowCtx.fillStyle = glow;
+                glowCtx.fillRect(0, 0, 256, 192);
+                const glowTexture = new THREE.CanvasTexture(glowCanvas);
+                const asciiGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+                    map: glowTexture,
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.2,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending
+                }));
+                asciiGlow.position.set(0, 0, -0.72);
+                asciiGlow.scale.set(2.83, 1.51, 1);
+                asciiGlow.renderOrder = 0;
+                group.add(asciiGlow);
+
                 // Насыщенный глянцевый полупрозрачный желатин (без transmission, чтобы чётко видеть внутренние гранулы)
                 const shellBaseOpacity = options.shellOpacity != null ? options.shellOpacity : 0.58;
                 const shellMat = new THREE.MeshPhysicalMaterial({
-                    color: options.shellColor,
+                    color: 0xffffff,
+                    map: asciiTexture,
                     emissive: options.emissiveColor,
                     emissiveIntensity: 0.24,
                     roughness: options.shellRoughness != null ? options.shellRoughness : 0.07,
@@ -533,6 +595,8 @@ export function mountCapsulesEngine({
                     rightHalf,
                     shellMat,
                     shellBaseOpacity,
+                    asciiGlow,
+                    paintAsciiShell,
                     innerWallMat,
                     seamDotMat,
                     hitMesh,
@@ -579,6 +643,8 @@ export function mountCapsulesEngine({
                 baseY: 0.08,
                 baseZ: 0,
                 shellColor: 0xff0514,
+                asciiColor: '#ffe4e9',
+                glowColor: '#ff2638',
                 emissiveColor: 0x7a0008,
                 innerWallColor: 0xd90010,
                 innerColor: 0x0044ff,
@@ -597,6 +663,8 @@ export function mountCapsulesEngine({
                 baseY: 0.08,
                 baseZ: 0,
                 shellColor: 0x0038ff,
+                asciiColor: '#e5efff',
+                glowColor: '#347cff',
                 emissiveColor: 0x00157a,
                 innerWallColor: 0x0028d6,
                 innerColor: 0xff0818,
@@ -615,6 +683,8 @@ export function mountCapsulesEngine({
                 baseY: 0.08,
                 baseZ: 0,
                 shellColor: 0x1d2129,
+                asciiColor: '#e4ff73',
+                glowColor: '#b8e92e',
                 shellOpacity: 0.85,
                 shellEnvIntensity: 0.6,
                 emissiveColor: 0x0c0f14,
@@ -2197,6 +2267,13 @@ export function mountCapsulesEngine({
         stepPillAnimation(redPill, motionProfiles.red, redAngles, dt, elapsed);
         stepPillAnimation(bluePill, motionProfiles.blue, blueAngles, dt, elapsed);
         stepPillAnimation(silverPill, motionProfiles.silver, silverAngles, dt, elapsed);
+        allPills.forEach(function (pill) {
+            const effectTime = QUALITY.reducedMotion ? 0 : elapsed;
+            pill.paintAsciiShell(effectTime);
+            const wave = QUALITY.reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(elapsed * 3.1 + pill.baseX * 1.7);
+            pill.asciiGlow.opacity = 0.12 + wave * 0.16;
+            pill.asciiGlow.scale.set(2.83 + wave * 0.12, 1.51 + wave * 0.1, 1);
+        });
 
         renderer.render(scene, camera);
     }

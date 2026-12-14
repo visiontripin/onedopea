@@ -453,3 +453,23 @@ html[data-experience-theme] #webgl-container,html[data-experience-theme] #choose
 /* Profile and post icons render the cat as animated ASCII glyphs. */
 .profile-orb,.mini-avatar{position:relative;overflow:hidden}
 .ascii-cat-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+
+/* Dense, flickering ASCII on the three capsule controls; the center silver capsule is the cat's nose. */
+.v3-fb-cap{position:relative;isolation:isolate;overflow:visible}
+.v3-fb-cap.red{--pill-glow:#ff2638;background:linear-gradient(90deg,#dc2626 50%,#fecaca 50%);box-shadow:0 12px 26px rgba(220,38,38,.3),0 0 15px rgba(255,38,56,.48)}
+.v3-fb-cap.blue{--pill-glow:#347cff;background:linear-gradient(90deg,#3b82f6 50%,#dbeafe 50%);box-shadow:0 12px 26px rgba(59,130,246,.3),0 0 15px rgba(52,124,255,.5)}
+.v3-fb-cap.silver{--pill-glow:#b8e92e;background:linear-gradient(90deg,#343a43 50%,#a8b0bc 50%);box-shadow:0 12px 26px rgba(115,128,143,.26),0 0 15px rgba(184,233,46,.48)}
+.v3-fb-cap:before{content:"";position:absolute;z-index:-1;inset:-3px;border:1px solid var(--pill-glow);border-radius:inherit;box-shadow:0 0 15px 4px var(--pill-glow);opacity:.42;animation:pillAsciiWave 1.7s ease-out infinite}
+.v3-fb-cap:after{content:"01<>[]{}*+%01<>[]{}*+%";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:inherit;color:#fff;font:700 8px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;text-shadow:0 0 4px currentColor,0 0 9px var(--pill-glow);white-space:nowrap;opacity:.88;animation:pillAsciiFlicker .43s steps(2,end) infinite alternate}
+.v3-fb-cap.blue:after{color:#f5f9ff}.v3-fb-cap.silver:after{color:#e4ff73}
+.v3-fb-pill:nth-child(2) .v3-fb-cap:after{animation-delay:-.13s}.v3-fb-pill:nth-child(3) .v3-fb-cap:after{animation-delay:-.29s}
+.pills-mini-icon{position:relative;box-shadow:0 0 15px rgba(91,125,236,.52),0 1px 6px rgba(59,130,246,.32)}
+@keyframes pillAsciiWave{0%{transform:scale(.96);opacity:.5}75%,100%{transform:scale(1.16);opacity:0}}
+@keyframes pillAsciiFlicker{0%{opacity:.56;filter:brightness(.82)}47%{opacity:.95;filter:brightness(1.3)}51%{opacity:.3;filter:brightness(.7)}100%{opacity:.86;filter:brightness(1.18)}}
+@media(prefers-reduced-motion:reduce){.v3-fb-cap:before,.v3-fb-cap:after{animation:none!important}.v3-fb-cap:before{opacity:.25}}
+.ascii-cat-canvas.is-interactive{pointer-events:auto;cursor:pointer;outline:none}
+.ascii-cat-canvas.is-interactive:focus-visible{filter:drop-shadow(0 0 5px rgba(119,145,218,.78))}
+.pills-mini-icon{transition:transform .2s ease}
+.ascii-cat-eye-press .pills-mini-icon{transform:scale(1.1)}
+.ascii-press-transition{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;pointer-events:none;contain:strict}
+@media(prefers-reduced-motion:reduce){.ascii-cat-canvas.is-interactive:focus-visible{filter:none}}
