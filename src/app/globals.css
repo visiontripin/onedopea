@@ -474,12 +474,17 @@ html[data-experience-theme] #webgl-container,html[data-experience-theme] #choose
 .ascii-press-transition{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;pointer-events:none;contain:strict}
 @media(prefers-reduced-motion:reduce){.ascii-cat-canvas.is-interactive:focus-visible{filter:none}}
 
-/* Card overflow menu and reusable per-post tint. */
-.post-more{position:relative;margin-left:auto}
-.post-more .more-button{display:grid;place-items:center;margin:0}
-.post-more-menu{position:absolute;z-index:25;top:calc(100% + 5px);right:0;min-width:190px;padding:6px;border:1px solid rgba(220,226,238,.9);border-radius:13px;background:rgba(255,255,255,.97);box-shadow:0 12px 32px rgba(47,61,91,.16);backdrop-filter:blur(14px)}
-.post-more-menu-item{display:flex;width:100%;align-items:center;gap:9px;padding:10px 11px;border:0;border-radius:9px;color:#4e5d75;background:transparent;text-align:left;font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer}
-.post-more-menu-item:hover,.post-more-menu-item:focus-visible{outline:none;background:#f0f3fa}
-.post-more-menu-item svg{width:16px;height:16px}
-.post-card{background:var(--post-tone,rgba(255,255,255,.87))}
-.post-media{background:var(--post-tone,linear-gradient(145deg,#f7f9fd,#edf2fb))}
+/* Share actions respond in one tap; every card uses its own artwork as a blurred backdrop. */
+.post-card{position:relative;isolation:isolate;background:#edf0f5}
+.post-card-backdrop{position:absolute;z-index:0;inset:-38px;overflow:hidden;pointer-events:none}
+.post-card-backdrop img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(34px) saturate(1.35) brightness(1.04);transform:scale(1.18);opacity:.86}
+.post-card-backdrop:after{position:absolute;inset:0;background:rgba(246,248,252,.48);content:""}
+.post-card>:not(.post-card-backdrop){position:relative;z-index:1}
+.post-header-share{display:grid;width:42px;height:42px;place-items:center;margin-left:auto;padding:0;touch-action:manipulation}
+.post-header-share svg{width:19px;height:19px}
+.post-share-feedback{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 14px 9px;padding:9px 11px;border:1px solid rgba(255,255,255,.76);border-radius:11px;color:#45536b;background:rgba(255,255,255,.76);font-size:12px;line-height:1.4;backdrop-filter:blur(12px)}
+.post-share-feedback input{width:100%;min-width:0;padding:8px;border:1px solid rgba(118,137,174,.28);border-radius:7px;color:#53637e;background:rgba(255,255,255,.88);font:inherit;user-select:all}
+.post-card .post-media{background:rgba(255,255,255,.12)}
+.post-card .audio-post,.post-card .project-artwork,.post-card .svg-post{background:rgba(255,255,255,.12)}
+.post-card .post-media,.post-card .audio-post,.post-card .project-artwork{backdrop-filter:blur(2px)}
+@media(prefers-reduced-motion:reduce){.post-card-backdrop img{transform:none}}

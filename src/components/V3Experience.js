@@ -120,7 +120,6 @@ export default function V3Experience({ posts: initialPosts }) {
             type: post.kind,
             mediaUrl: post.media_url,
             soundcloudUrl: post.soundcloud_url,
-            backgroundTone: post.background_tone ?? initialPosts.find((item) => item.id === post.id)?.backgroundTone,
             svgMarkup: post.svg_markup,
             likes: post.likes ?? 0,
             comments: post.comments ?? 0,
