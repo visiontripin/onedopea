@@ -24,6 +24,8 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
   const sentinel = useRef(null);
   const feedRef = useRef(null);
   const swipeStartRef = useRef(null);
+  const countRef = useRef(count);
+  countRef.current = count;
   const projectsCount = posts.filter((post) => post.featuredProject).length || 7;
 
   useEffect(() => {
@@ -64,7 +66,19 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
         return;
       }
       const touch = event.touches[0];
-      swipeStartRef.current = { x: touch.clientX, y: touch.clientY, card };
+      swipeStartRef.current = { x: touch.clientX, y: touch.clientY, card, isVerticalSwipe: false };
+    }
+
+    function onTouchMove(event) {
+      const start = swipeStartRef.current;
+      if (!start || !event.touches.length) return;
+      const touch = event.touches[0];
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (!start.isVerticalSwipe && Math.abs(dy) >= 58 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+        start.isVerticalSwipe = true;
+      }
+      if (start.isVerticalSwipe && event.cancelable) event.preventDefault();
     }
 
     function onTouchEnd(event) {
@@ -89,7 +103,7 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
         scrollToElement(cards[targetIndex]);
         return;
       }
-      if (count < posts.length) {
+      if (countRef.current < posts.length) {
         setPendingSwipeIndex(targetIndex);
         setCount((current) => Math.min(posts.length, Math.max(current, targetIndex + 1)));
         return;
@@ -103,14 +117,16 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
     }
 
     feed.addEventListener('touchstart', onTouchStart, { passive: true });
+    feed.addEventListener('touchmove', onTouchMove, { passive: false });
     feed.addEventListener('touchend', onTouchEnd, { passive: false });
     feed.addEventListener('touchcancel', onTouchCancel, { passive: true });
     return () => {
       feed.removeEventListener('touchstart', onTouchStart);
+      feed.removeEventListener('touchmove', onTouchMove);
       feed.removeEventListener('touchend', onTouchEnd);
       feed.removeEventListener('touchcancel', onTouchCancel);
     };
-  }, [count, posts.length]);
+  }, [posts.length]);
 
   useEffect(() => {
     if (pendingSwipeIndex === null) return;
