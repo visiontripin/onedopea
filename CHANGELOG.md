@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-12
+- Rebuilt Matrix on mobile as a native TikTok-style vertical snap feed with animated project illustrations, eight-second autoplay, and a More bottom sheet that pauses autoplay for project details and links; restored ONEDOPEA as the final slide and stop point.
 - Added a mobile TikTok-style Matrix portfolio: vertical project swipes, eight-second auto-advance with a pause/resume control, looping from the last project to the first, and hidden desktop-style arrows/dots on mobile. Reduced-motion preference disables auto-advance by default.
 - Made post sharing a one-tap action: use the native share sheet on mobile, copy with visible feedback otherwise; links open the selected post directly.
 - Added a heavily blurred, full-card backdrop from each post's own cover artwork.
