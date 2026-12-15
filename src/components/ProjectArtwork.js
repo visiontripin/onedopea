@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+const ARTWORK_SLIDE_MS = 4800;
 
 export default function ProjectArtwork({ post }) {
   const rootRef = useRef(null);
@@ -13,10 +14,21 @@ export default function ProjectArtwork({ post }) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.12 });
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.55),
+      { threshold: [0, 0.55, 0.75, 1], rootMargin: '-6% 0px -6% 0px' },
+    );
     observer.observe(root);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!visible || artworks.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setIndex((current) => (current + 1) % artworks.length);
+    }, ARTWORK_SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, [visible, artworks.length, index]);
 
   if (!artworks.length) return <div className="project-media"><span className="project-media-orb">O.</span></div>;
   const active = artworks[index];
@@ -30,6 +42,7 @@ export default function ProjectArtwork({ post }) {
           </div>
         ))}
       </div>
+      {artworks.length > 1 && <div className="project-art-progress" aria-hidden="true"><i key={`${index}-${visible}`} className={visible ? 'is-running' : ''} style={{ animationDuration: `${ARTWORK_SLIDE_MS}ms` }} /></div>}
       <div className="project-art-meta"><span>{post.projectName}</span><span>{String(index + 1).padStart(2, '0')} / {String(artworks.length).padStart(2, '0')}</span></div>
       {artworks.length > 1 && <div className="project-art-controls" aria-label="Слайды проекта">
         <button type="button" aria-label="Предыдущий экран" onClick={() => setIndex((index - 1 + artworks.length) % artworks.length)}>‹</button>

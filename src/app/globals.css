@@ -50,6 +50,11 @@ body:before{content:"";position:fixed;z-index:-3;inset:0;pointer-events:none;bac
 .audio-track-ext:hover{text-decoration:underline}
 .project-artwork{position:relative;min-height:340px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#fff,rgba(226,234,249,.86) 64%,#e5ebf7)}
 .project-art-stage{position:relative;display:grid;min-height:340px;place-items:center;padding:28px 22px 42px}
+.project-art-progress{position:absolute;z-index:3;top:0;right:0;left:0;height:3px;background:rgba(91,112,160,.14);pointer-events:none}
+.project-art-progress i{display:block;width:100%;height:100%;background:var(--project-progress,#738fe0);transform:scaleX(0);transform-origin:left center}
+.project-artwork.is-visible .project-art-progress i.is-running{animation:projectArtProgress 4.8s linear forwards}
+@keyframes projectArtProgress{to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.project-artwork.is-visible .project-art-progress i.is-running{animation:none!important;transform:scaleX(0)}}
 .project-art-slide{position:absolute;inset:0;display:grid;place-items:center;padding:24px 22px 44px;opacity:0;transform:translateY(8px) scale(.985);transition:opacity .65s ease,transform .75s cubic-bezier(.2,.7,.25,1);pointer-events:none}
 .project-art-slide.active{opacity:1;transform:none}
 .project-art-img{display:block;max-width:min(78%,330px);max-height:255px;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 15px 22px rgba(73,91,142,.14));animation:projectFloat 5.6s ease-in-out infinite alternate}
