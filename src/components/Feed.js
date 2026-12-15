@@ -20,6 +20,8 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 export default function Feed({ onChooseStyle, posts = demoPosts, active = true }) {
   const [count, setCount] = useState(4);
+  const [activePostIndex, setActivePostIndex] = useState(0);
+  const [mobileCardMode, setMobileCardMode] = useState(false);
   const [pendingSwipeIndex, setPendingSwipeIndex] = useState(null);
   const sentinel = useRef(null);
   const feedRef = useRef(null);
@@ -29,7 +31,15 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
   const projectsCount = posts.filter((post) => post.featuredProject).length || 7;
 
   useEffect(() => {
-    if (!sentinel.current || count >= posts.length) return;
+    const mediaQuery = window.matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)');
+    const updateMode = () => setMobileCardMode(mediaQuery.matches);
+    updateMode();
+    mediaQuery.addEventListener?.('change', updateMode);
+    return () => mediaQuery.removeEventListener?.('change', updateMode);
+  }, []);
+
+  useEffect(() => {
+    if (mobileCardMode || !sentinel.current || count >= posts.length) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setCount((current) => Math.min(posts.length, current + 3));
@@ -38,7 +48,7 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
     );
     observer.observe(sentinel.current);
     return () => observer.disconnect();
-  }, [count, posts.length]);
+  }, [count, mobileCardMode, posts.length]);
 
   useEffect(() => {
     const feed = feedRef.current;
@@ -66,7 +76,14 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
         return;
       }
       const touch = event.touches[0];
-      swipeStartRef.current = { x: touch.clientX, y: touch.clientY, card, isVerticalSwipe: false };
+      swipeStartRef.current = {
+        x: touch.clientX,
+        y: touch.clientY,
+        card,
+        cardScrollTop: card.scrollTop,
+        isVerticalSwipe: false,
+        isCardScroll: false,
+      };
     }
 
     function onTouchMove(event) {
@@ -75,8 +92,13 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
       const touch = event.touches[0];
       const dx = touch.clientX - start.x;
       const dy = touch.clientY - start.y;
-      if (!start.isVerticalSwipe && Math.abs(dy) >= 58 && Math.abs(dy) > Math.abs(dx) * 1.2) {
-        start.isVerticalSwipe = true;
+      if (!start.isVerticalSwipe && !start.isCardScroll && Math.abs(dy) >= 58 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+        const maxCardScroll = start.card.scrollHeight - start.card.clientHeight;
+        const canScrollCard = mobileCardMode && maxCardScroll > 2 && (dy < 0
+          ? start.cardScrollTop < maxCardScroll - 2
+          : start.cardScrollTop > 2);
+        start.isCardScroll = canScrollCard;
+        start.isVerticalSwipe = !canScrollCard;
       }
       if (start.isVerticalSwipe && event.cancelable) event.preventDefault();
     }
@@ -88,19 +110,32 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
       const touch = event.changedTouches[0];
       const dx = touch.clientX - start.x;
       const dy = touch.clientY - start.y;
-      if (Math.abs(dy) < 58 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+      if (Math.abs(dy) < 58 || Math.abs(dy) < Math.abs(dx) * 1.2 || start.isCardScroll) return;
+      if (mobileCardMode) {
+        const maxCardScroll = start.card.scrollHeight - start.card.clientHeight;
+        const canScrollCard = maxCardScroll > 2 && (dy < 0
+          ? start.cardScrollTop < maxCardScroll - 2
+          : start.cardScrollTop > 2);
+        if (canScrollCard) return;
+      }
       if (event.cancelable) event.preventDefault();
 
-      const cards = Array.from(feed.querySelectorAll('.post-card'));
-      const currentIndex = cards.indexOf(start.card);
-      if (currentIndex < 0) return;
+      const currentIndex = Number(start.card.dataset.feedIndex);
+      if (!Number.isFinite(currentIndex)) return;
       const targetIndex = currentIndex + (dy < 0 ? 1 : -1);
+      if (mobileCardMode) {
+        if (targetIndex < 0 || targetIndex >= posts.length) return;
+        setActivePostIndex(targetIndex);
+        setCount((current) => Math.max(current, targetIndex + 1));
+        return;
+      }
       if (targetIndex < 0) {
         stage.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      if (targetIndex < cards.length) {
-        scrollToElement(cards[targetIndex]);
+      const targetCard = feed.querySelector(`[data-feed-index="${targetIndex}"]`);
+      if (targetCard) {
+        scrollToElement(targetCard);
         return;
       }
       if (countRef.current < posts.length) {
@@ -126,7 +161,7 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
       feed.removeEventListener('touchend', onTouchEnd);
       feed.removeEventListener('touchcancel', onTouchCancel);
     };
-  }, [posts.length]);
+  }, [mobileCardMode, posts.length]);
 
   useEffect(() => {
     if (pendingSwipeIndex === null) return;
@@ -148,6 +183,7 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
       const idx = posts.findIndex((item) => item.id === targetId);
       if (idx === -1) return;
       setCount((current) => Math.max(current, idx + 1));
+      if (window.matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)').matches) setActivePostIndex(idx);
       window.setTimeout(() => {
         window.requestAnimationFrame(() => {
           const target = document.getElementById(targetId);
@@ -177,18 +213,21 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
         active={active}
       />
       <section className="feed-column" aria-label="Лента публикаций">
-        {posts.slice(0, count).map((post) => (
-          <PostWrapper post={post} key={post.id} active={active}>
-            <PostMedia post={post} />
-          </PostWrapper>
-        ))}
-        <div className="feed-end" ref={sentinel}>
+        {(mobileCardMode
+          ? posts.slice(activePostIndex, activePostIndex + 1).map((post, index) => ({ post, index: activePostIndex }))
+          : posts.slice(0, count).map((post, index) => ({ post, index })))
+          .map(({ post, index }) => (
+            <PostWrapper post={post} feedIndex={index} key={post.id} active={active}>
+              <PostMedia post={post} />
+            </PostWrapper>
+          ))}
+        {!mobileCardMode && <div className="feed-end" ref={sentinel}>
           {count < posts.length ? (
             <span className="loading-orb" />
           ) : (
             <span>Вы дошли до текущего края вселенной · скоро будут новые посты</span>
           )}
-        </div>
+        </div>}
       </section>
       <footer className="feed-footer">
         <span>ONEDOPEA</span>

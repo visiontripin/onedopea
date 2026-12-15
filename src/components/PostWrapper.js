@@ -17,7 +17,7 @@ function Icon({ name }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export default function PostWrapper({ post, children, active = true }) {
+export default function PostWrapper({ post, children, active = true, feedIndex }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [reposted, setReposted] = useState(false);
@@ -46,7 +46,7 @@ export default function PostWrapper({ post, children, active = true }) {
     const captionElement = captionRef.current;
     if (!captionElement || captionExpanded) return undefined;
     const measureOverflow = () => {
-      const isMobileFeed = window.matchMedia('(max-width: 700px)').matches;
+      const isMobileFeed = window.matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)').matches;
       setCaptionOverflow(isMobileFeed && captionElement.scrollHeight > captionElement.clientHeight + 2);
     };
     measureOverflow();
@@ -125,6 +125,7 @@ export default function PostWrapper({ post, children, active = true }) {
       ref={articleRef}
       data-frag="panel"
       data-visible={isVisible ? 'true' : 'false'}
+      data-feed-index={feedIndex}
     >
       <header className="post-head">
         <a className="mini-avatar" href="#top" onClick={scrollDopeTop} data-frag="dot" aria-label="Профиль ONEDOPEA">
