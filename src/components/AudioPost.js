@@ -79,12 +79,12 @@ function createWaveformPeaks(count, seedSource) {
     const position = index / Math.max(1, count - 1);
     const broadShape = 0.46 + Math.abs(Math.sin(position * Math.PI * 3 + phase)) * 0.22
       + Math.abs(Math.sin(position * Math.PI * 9 + phase * 0.7)) * 0.17;
-    return Math.max(0.24, Math.min(1, 0.18 + broadShape * (0.42 + random() * 0.58)));
+    return Math.max(0.46, Math.min(1, 0.34 + broadShape * (0.38 + random() * 0.62)));
   });
   return peaks.map((peak, index) => {
     const left = peaks[Math.max(0, index - 1)];
     const right = peaks[Math.min(peaks.length - 1, index + 1)];
-    return Math.max(0.22, Math.min(1, peak * 0.62 + left * 0.19 + right * 0.19));
+    return Math.max(0.44, Math.min(1, peak * 0.62 + left * 0.19 + right * 0.19));
   });
 }
 
@@ -136,7 +136,7 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgress
       }
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       context.clearRect(0, 0, width, height);
-      const count = Math.max(1, Math.floor(width / 4.2));
+      const count = Math.max(1, Math.floor(width / 3.8));
       const profileKey = `${waveformUrl || src || 'onedopea'}:${count}`;
       if (profileRef.current.key !== profileKey) {
         profileRef.current = { key: profileKey, values: createWaveformPeaks(count, profileKey) };
@@ -144,15 +144,20 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgress
       const isPlaying = audio ? !audio.paused : playingRef.current;
       if (analyser && isPlaying) analyser.getByteFrequencyData(frequencyData);
       const playbackProgress = audio?.duration ? audio.currentTime / audio.duration : progressRef.current;
-      const gap = 2;
+      const gap = 0.8;
       const barWidth = Math.max(1.4, (width - count * gap) / count);
+      const baselineY = Math.floor(height / 2);
+      context.fillStyle = '#d9dfef';
+      context.fillRect(0, baselineY, width, 2);
+      context.fillStyle = accentRef.current;
+      context.fillRect(0, baselineY, width * Math.max(0, Math.min(1, playbackProgress)), 2);
       for (let i = 0; i < count; i++) {
         const peak = profileRef.current.values[i] || 0.5;
         const liveEnergy = analyser
           ? frequencyData[Math.floor((i / count) * frequencyData.length)] / 255
           : 0.5 + Math.sin(timestamp * 0.004 + i * 0.24) * 0.5;
-        const motion = isPlaying ? 0.78 + liveEnergy * 0.42 : 1;
-        const barHeight = Math.max(9, (0.12 + peak * 0.76) * motion * height);
+        const motion = isPlaying ? 0.88 + liveEnergy * 0.28 : 1;
+        const barHeight = Math.max(height * 0.44, (0.3 + peak * 0.66) * motion * height);
         const x = i * (barWidth + gap);
         const y = (height - barHeight) / 2;
         context.fillStyle = i / count <= playbackProgress ? accentRef.current : '#d9dfef';

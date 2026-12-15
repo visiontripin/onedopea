@@ -1,6 +1,9 @@
 # Changelog
 
 ## 2026-12-12
+- Removed autoplay and auto-advance from the mobile Matrix feed; each slide now keeps its full project information, with a “Раскрыть полностью” control only when the description is clipped.
+- Restored Matrix-style glitch-in effects when each mobile feed slide becomes active.
+- Tightened the audio waveform bars and added a continuous progress-colored centerline so playback no longer shows empty gaps between peaks.
 - Removed artwork from the ONEDOPEA finale and restored the old per-letter glyph-scramble animation; kept only Telegram and SoundCloud links.
 - Reworked the audio waveform into a continuous full-track peak profile with stable peaks at rest and subtle playback-reactive motion, avoiding quiet/blank stretches while preserving progress tint and seeking.
 - Rebuilt Matrix on mobile as a native TikTok-style vertical snap feed with animated project illustrations, eight-second autoplay, and a More bottom sheet that pauses autoplay for project details and links; restored ONEDOPEA as the final slide and stop point.
