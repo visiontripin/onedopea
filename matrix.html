@@ -403,6 +403,7 @@ body.rewing #rew-osd{animation:rewBlink .5s steps(1,end) infinite}
   font-size:clamp(18px,4vw,28px);color:#0f0;text-shadow:0 0 6px #0f0;z-index:6;
   pointer-events:none;white-space:pre;display:none;gap:0;flex-wrap:wrap;justify-content:center}
 #typing-el span{display:inline-block;min-width:.6em;text-align:center;opacity:0;transition:opacity .3s,color .2s}
+#typing-el span.is-glitching{color:#caffd7;text-shadow:2px 0 #ff00ff,-2px 0 #00ffff,0 0 12px #0f0;transform:translateY(-2px);}
 #zap{position:fixed;inset:0;z-index:9998;pointer-events:none;background:#eafff0;opacity:0}
 #zap.go{animation:zapFlash 240ms linear forwards}
 @keyframes zapFlash{0%{opacity:0}15%{opacity:.5}30%{opacity:.18}50%{opacity:.4}70%{opacity:.1}100%{opacity:0}}
@@ -454,24 +455,31 @@ body.paused #slide-panel{filter:saturate(.72)}
 }
 #mobile-feed{display:none}
 #mobile-feed[hidden]{display:none!important}
+#autoplay-toggle{display:none}
 @media (max-width:640px){
   :root{--nav-size:42px;--nav-offset:8px}
   html,body{height:100%;height:100dvh;overflow:hidden;touch-action:auto}
-  #mobile-feed{position:fixed;inset:0;z-index:60;display:block!important;height:100dvh;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y proximity;scroll-behavior:smooth;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y;background:#020604}
+  #mobile-feed{position:fixed;inset:0;z-index:60;display:block!important;height:100dvh;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y;background:#020604}
   #mobile-feed::-webkit-scrollbar{display:none}
+  body.mobile-details-open #mobile-feed{overflow:hidden;scroll-snap-type:none}
   #slide-wrap,#oracle-wrap,.tv-nav,#hud,#bug,#rew,#typing-el{display:none!important}
-  .mobile-screen{position:relative;isolation:isolate;display:flex;min-height:100dvh;flex-direction:column;align-items:center;justify-content:flex-start;gap:18px;overflow:visible;padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 32px);scroll-snap-align:start;scroll-snap-stop:always;background:radial-gradient(ellipse at 50% 30%,rgba(16,70,36,.40),transparent 54%),linear-gradient(180deg,#041009,#010302 78%)}
+  #autoplay-toggle{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));z-index:140;display:flex;align-items:center;justify-content:center;min-width:144px;height:42px;padding:0 17px;overflow:hidden;border:1px solid rgba(125,251,164,.5);border-radius:999px;background:rgba(2,12,6,.88);color:#d9ffe6;font:700 10px/1 var(--mono);letter-spacing:.16em;box-shadow:0 0 22px rgba(0,255,85,.15);transform:translateX(-50%);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  #autoplay-toggle[hidden]{display:none!important}
+  .autoplay-progress{position:absolute;inset:0;pointer-events:none}
+  .autoplay-progress i{display:block;width:100%;height:100%;background:linear-gradient(90deg,rgba(74,222,128,.03),rgba(74,222,128,.2));transform:scaleX(var(--autoplay-progress,0));transform-origin:left center;transition:transform .12s linear}
+  .autoplay-label{position:relative;text-shadow:0 1px 4px #000}
+  .mobile-screen{position:relative;isolation:isolate;display:flex;min-height:100dvh;height:100dvh;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 88px);scroll-snap-align:start;scroll-snap-stop:always;background:radial-gradient(ellipse at 50% 42%,rgba(16,70,36,.40),transparent 54%),linear-gradient(180deg,#041009,#010302 78%)}
   .mobile-screen::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.35;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(125,251,164,.035) 3px 4px),radial-gradient(ellipse at 50% 85%,rgba(0,255,100,.12),transparent 55%)}
   .mobile-topline{display:flex;width:100%;align-items:center;justify-content:space-between;color:rgba(192,255,210,.64);font-size:9px;font-weight:700;letter-spacing:.22em}
   .mobile-brand{display:flex;align-items:center;gap:8px}.mobile-brand i{width:7px;height:7px;border-radius:50%;background:#7dfba4;box-shadow:0 0 12px #4ade80}
   .mobile-project-count{font-variant-numeric:tabular-nums}
-  .mobile-hero{display:flex;width:100%;min-height:calc(100dvh - 190px);flex:1;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.8vh,24px);padding:12px 0 4px;text-align:center}
-  .mobile-project-mark{display:grid;width:clamp(46px,9vh,68px);height:clamp(46px,9vh,68px);place-items:center;filter:drop-shadow(0 0 16px rgba(74,222,128,.45));animation:mobileMarkFloat 4.4s ease-in-out infinite}
+  .mobile-hero{display:flex;width:100%;min-height:0;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.8vh,24px);padding:12px 0 4px;text-align:center}
+  .mobile-project-mark{display:grid;width:clamp(46px,10vh,72px);height:clamp(46px,10vh,72px);place-items:center;filter:drop-shadow(0 0 16px rgba(74,222,128,.45));animation:mobileMarkFloat 4.4s ease-in-out infinite}
   .mobile-project-mark svg{display:block;width:100%;height:100%}
-  .mobile-art{display:grid;width:min(86vw,480px);height:min(34vh,300px);place-items:center;perspective:900px}
+  .mobile-art{display:grid;width:min(86vw,480px);height:min(40vh,360px);place-items:center;perspective:900px}
   .mobile-art-frame{position:relative;display:grid;width:100%;height:100%;place-items:center;transform-style:preserve-3d;animation:mobileArtFloat 5.4s ease-in-out infinite}
   .mobile-art-frame::after{content:"";position:absolute;inset:8% 4%;z-index:-1;border:1px solid rgba(125,251,164,.16);border-radius:28px;background:linear-gradient(145deg,rgba(8,32,18,.38),rgba(1,8,4,.78));box-shadow:0 0 50px rgba(0,255,85,.1),inset 0 0 35px rgba(0,255,85,.08);transform:rotateX(4deg) rotateY(-5deg)}
-  .mobile-art-frame>svg{width:min(78vw,360px);height:100%;max-height:31vh;filter:drop-shadow(0 15px 32px rgba(0,0,0,.7))}
+  .mobile-art-frame>svg{width:min(78vw,360px);height:100%;max-height:36vh;filter:drop-shadow(0 15px 32px rgba(0,0,0,.7))}
   .mobile-shot-gallery{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,14px);width:100%;height:100%}
   .mobile-shot-gallery .mobile-art-frame{width:46%;height:90%}
   .mobile-shot-gallery svg{display:block;width:100%;height:100%;filter:drop-shadow(0 12px 24px rgba(0,0,0,.72))}
@@ -483,34 +491,41 @@ body.paused #slide-panel{filter:saturate(.72)}
   .mobile-art-frame svg .pin3{animation:pinPulse 2.6s ease-in-out 1.2s infinite;transform-origin:center}
   .mobile-art-frame svg .pin4{animation:pinPulse 2.6s ease-in-out 1.8s infinite;transform-origin:center}
   .mobile-screen h1{max-width:100%;margin:0;color:#e2ffeb;font-size:clamp(22px,7vw,34px);font-weight:700;line-height:1.08;letter-spacing:.03em;text-shadow:0 0 8px rgba(255,255,255,.65),0 0 24px rgba(74,222,128,.45);overflow-wrap:anywhere}
+  .mobile-project-title.is-scrambling{color:#b8ffd0;text-shadow:2px 0 #ff00ff,-2px 0 #00ffff,0 0 20px #4ade80;filter:contrast(1.25)}
+  .mobile-screen.is-glitching .mobile-hero{animation:mobileGlitchIn .72s steps(1,end) both}
+  .mobile-screen.is-glitching::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(transparent 49%,rgba(150,255,190,.2) 50%,transparent 51%);background-size:100% 13px;animation:mobileScanFlash .72s steps(1,end) both}
+  .mobile-screen.is-glitching .mobile-more,.mobile-screen.is-glitching .mobile-return{animation:mobileGlitchButton .62s steps(1,end) .08s both}
+  @keyframes mobileGlitchIn{0%{opacity:.1;filter:brightness(2);clip-path:inset(45% 0 45% 0)}12%{opacity:1;transform:translateX(6px) skewX(3deg);filter:hue-rotate(75deg) contrast(1.5)}23%{transform:translateX(-5px) skewX(-3deg);filter:hue-rotate(-55deg) contrast(1.4)}36%{clip-path:inset(12% 0 68% 0);transform:translateX(3px)}49%{clip-path:inset(58% 0 18% 0);transform:translateX(-3px);filter:brightness(1.8)}64%{clip-path:inset(0);transform:translateY(-2px)}78%{transform:translateX(1px);filter:none}100%{opacity:1;transform:none;filter:none;clip-path:inset(0)}}
+  @keyframes mobileGlitchButton{0%,100%{opacity:1;filter:none;clip-path:inset(0)}15%{opacity:.25;filter:hue-rotate(100deg);clip-path:inset(40% 0 40%)}32%{opacity:1;filter:contrast(1.8);clip-path:inset(0 0 55%)}48%{clip-path:inset(0)}}
+  @keyframes mobileScanFlash{0%,100%{opacity:0}12%,34%,55%{opacity:.8}22%,45%{opacity:.18}}
   .mobile-tagline{color:rgba(193,255,211,.58);font-size:9px;letter-spacing:.24em;text-transform:uppercase}
-  .mobile-info{width:100%;padding:18px 0 8px;border-top:1px solid rgba(125,251,164,.18)}
-  .mobile-description{margin:0 0 10px;color:rgba(220,255,232,.82);font:400 13px/1.7 var(--mono)}
-  .mobile-description.is-clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
-  .mobile-description.is-expanded{display:block;overflow:visible}
-  .mobile-expand{display:inline-flex;align-items:center;gap:7px;margin:0 0 16px;padding:0;border:0;background:none;color:#93ffb0;font:700 10px/1.4 var(--mono);letter-spacing:.1em;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-  .mobile-expand[hidden]{display:none!important}
-  .mobile-links{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 20px}
+  .mobile-more,.mobile-return{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 76px);left:50%;z-index:2;display:inline-flex;min-height:46px;align-items:center;justify-content:center;gap:10px;padding:0 22px;border:1px solid rgba(125,251,164,.6);border-radius:999px;background:rgba(3,18,9,.88);color:#e6ffed;font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;box-shadow:0 0 28px rgba(0,255,85,.18);transform:translateX(-50%);white-space:nowrap;cursor:pointer}
+  .mobile-more::after{content:"↗";font-size:14px;color:var(--green)}
+  .mobile-more:active,.mobile-return:active{transform:translateX(-50%) scale(.96)}
+  .mobile-details-backdrop{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;transition:opacity .28s ease}
+  .mobile-details-sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;max-height:min(84dvh,760px);overflow-y:auto;overscroll-behavior:contain;padding:20px 22px calc(env(safe-area-inset-bottom) + 34px);border:1px solid rgba(125,251,164,.28);border-bottom:0;border-radius:24px 24px 0 0;background:linear-gradient(160deg,rgba(8,25,14,.99),rgba(1,5,3,.99));box-shadow:0 -24px 80px rgba(0,0,0,.65),0 -3px 35px rgba(0,255,85,.08);transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+  .mobile-screen.is-details-open .mobile-details-backdrop{opacity:1;pointer-events:auto}
+  .mobile-screen.is-details-open .mobile-details-sheet{transform:translateY(0)}
+  .mobile-sheet-handle{width:38px;height:4px;margin:0 auto 18px;border-radius:99px;background:rgba(214,255,225,.32)}
+  .mobile-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+  .mobile-sheet-head h2{margin:0;color:#dfffe8;font-size:18px;line-height:1.2}
+  .mobile-details-close{display:grid;width:36px;height:36px;flex:0 0 auto;place-items:center;border:1px solid rgba(125,251,164,.24);border-radius:50%;background:rgba(125,251,164,.07);color:#dfffe8;font-size:18px;cursor:pointer}
+  .mobile-description{margin:0 0 20px;color:rgba(220,255,232,.78);font:400 13px/1.75 var(--mono)}
+  .mobile-links{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}
   .mobile-links a{display:inline-flex;min-height:42px;align-items:center;justify-content:center;padding:0 14px;border:1px solid rgba(125,251,164,.35);border-radius:999px;background:rgba(125,251,164,.06);color:#a9ffc0;font-size:10px;font-weight:700;letter-spacing:.08em;text-decoration:none}
-  .mobile-subs{display:grid;gap:10px;margin-top:12px;padding-top:18px;border-top:1px dashed rgba(125,251,164,.26)}
+  .mobile-subs{display:grid;gap:10px;margin-top:10px;padding-top:18px;border-top:1px dashed rgba(125,251,164,.26)}
   .mobile-subs h3{margin:0 0 2px;color:rgba(193,255,211,.6);font-size:9px;letter-spacing:.18em}
   .mobile-sub-link{display:block;padding:13px;border:1px solid rgba(125,251,164,.17);border-radius:14px;background:rgba(125,251,164,.035);color:#dcffe5;text-decoration:none}
   .mobile-sub-link strong{display:block;margin-bottom:5px;font-size:11px;letter-spacing:.08em}
-  .mobile-sub-link span{display:block;color:rgba(220,255,232,.68);font-size:10px;line-height:1.55}
-  .mobile-return{align-self:center;display:inline-flex;min-height:44px;align-items:center;justify-content:center;margin:10px auto 0;padding:0 18px;border:1px solid rgba(125,251,164,.45);border-radius:999px;background:rgba(3,18,9,.75);color:#dfffe8;font:700 10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;cursor:pointer}
-  .mobile-final{justify-content:space-between}
-  .mobile-final .mobile-hero{min-height:calc(100dvh - 160px);gap:24px}
+  .mobile-sub-link span{display:block;color:rgba(220,255,232,.58);font-size:10px;line-height:1.55}
+  .mobile-final .mobile-hero{gap:24px}
   .mobile-final-word{display:flex;justify-content:center;gap:.015em;font-size:clamp(36px,12vw,60px);letter-spacing:.1em;animation:mobileFinalPulse 2.8s ease-in-out infinite}
   .mobile-final-word span{display:inline-block;min-width:.62em;opacity:.08;transform:translateY(9px) scale(.88);transition:opacity .2s ease,transform .3s cubic-bezier(.2,.9,.2,1),color .2s,text-shadow .2s}
   .mobile-final-word span.is-scrambling{opacity:.82;color:#7dfba4;text-shadow:2px 0 #ff00ff,-2px 0 #00ffff,0 0 18px #4ade80;transform:translateY(-3px) skewX(-5deg)}
   .mobile-final-word span.is-locked{opacity:1;color:#effff3;text-shadow:0 0 8px rgba(255,255,255,.85),0 0 26px rgba(74,222,128,.82);transform:none}
   .mobile-final-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:360px}
   .mobile-final-links a{padding:10px 13px;border:1px solid rgba(125,251,164,.34);border-radius:999px;color:#b8ffca;font-size:9px;font-weight:700;letter-spacing:.1em;text-decoration:none}
-  .mobile-screen.is-entering .mobile-hero{animation:mobileGlitchIn .64s steps(1,end) both}
-  .mobile-screen.is-entering .mobile-info{animation:mobileGlitchIn .72s steps(1,end) .08s both}
-  .mobile-screen.is-entering::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(transparent 49%,rgba(150,255,190,.18) 50%,transparent 51%);background-size:100% 14px;opacity:0;animation:mobileScanFlash .64s steps(1,end) both}
-  @keyframes mobileGlitchIn{0%{opacity:.1;transform:translateY(14px) skewX(0);filter:brightness(2)}12%{opacity:1;transform:translateX(7px) skewX(4deg);filter:hue-rotate(80deg) contrast(1.5)}20%{transform:translateX(-5px) skewX(-3deg);filter:hue-rotate(-60deg) contrast(1.4)}31%{clip-path:inset(12% 0 68% 0);transform:translateX(3px)}42%{clip-path:inset(55% 0 20% 0);transform:translateX(-3px);filter:brightness(1.8)}58%{clip-path:inset(0);transform:translateY(-2px)}72%{transform:translateX(1px);filter:none}100%{opacity:1;transform:none;filter:none;clip-path:inset(0)}}
-  @keyframes mobileScanFlash{0%,100%{opacity:0}12%,32%,52%{opacity:.8}21%,42%{opacity:.2}}
+  .mobile-return{bottom:calc(env(safe-area-inset-bottom) + 76px)}
   @keyframes mobileArtFloat{0%,100%{transform:translate3d(0,0,0) rotateX(0) rotateY(-2deg)}50%{transform:translate3d(0,-9px,0) rotateX(2deg) rotateY(2deg)}}
   @keyframes mobileMarkFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(3deg)}}
   @keyframes mobileFinalPulse{0%,100%{filter:brightness(.92);text-shadow:0 0 8px rgba(255,255,255,.7),0 0 22px rgba(74,222,128,.5)}50%{filter:brightness(1.3);text-shadow:0 0 16px #fff,0 0 42px rgba(74,222,128,.9)}}
@@ -546,13 +561,13 @@ body.paused #slide-panel{filter:saturate(.72)}
 }
 @media (prefers-reduced-motion:reduce){
   .crt-flicker,body.glitch-mode,#boot.off #boot-inner,#boot-run.ready,.shot svg .node,.shot svg .pin,.shot svg .blink,
-  .mobile-art-frame,.mobile-project-mark,.mobile-final-word,.mobile-art-frame svg .node,.mobile-art-frame svg .node2,.mobile-art-frame svg .node3,
+  .mobile-art-frame,.mobile-project-mark,.mobile-final-word,.mobile-screen.is-glitching .mobile-hero,.mobile-screen.is-glitching::after,
+  .mobile-screen.is-glitching .mobile-more,.mobile-screen.is-glitching .mobile-return,.mobile-art-frame svg .node,.mobile-art-frame svg .node2,.mobile-art-frame svg .node3,
   .mobile-art-frame svg .pin,.mobile-art-frame svg .pin2,.mobile-art-frame svg .pin3,.mobile-art-frame svg .pin4,
   .cyber-logo-oracle *,.cyber-logo-oracle .glow-group,.cyber-logo-boat *,
   .cyber-logo-boat .boat-body,.cyber-logo-boat .wave-1,.cyber-logo-boat .wave-2{animation:none!important}
   #slide-panel.crt-on,#slide-panel.crt-off,#slide-panel.suck,.tv-nav.is-sucked,#hud.is-sucked,
   #bug.is-sucked,#rew.is-sucked,.glitch-in,.glitch-out,#tv-effect.active,#tv-effect.on,#zap.go,
-  .mobile-screen.is-entering .mobile-hero,.mobile-screen.is-entering .mobile-info,.mobile-screen.is-entering::after,
   .mlink.static,#osd.show,#bug.flick{animation-duration:1ms!important}
 }
 </style>
@@ -620,6 +635,11 @@ body.paused #slide-panel{filter:saturate(.72)}
   <button type="button" class="hud-btn" id="helpBtn" aria-label="Справка" title="Справка / H">?</button>
   <button type="button" class="hud-btn" id="fsBtn" aria-label="Во весь экран" title="Во весь экран / F">⛶</button>
 </div>
+<button type="button" id="autoplay-toggle" aria-pressed="true" hidden>
+  <span class="autoplay-progress" aria-hidden="true"><i></i></span>
+  <span class="autoplay-label">АВТО · 08</span>
+</button>
+
 <button type="button" id="bug" aria-label="Режим ONEDOPEA" title="РЕЖИМ ONEDOPEA // 10С">ONEDOPEA<span class="bug-dot">●</span></button>
 <button type="button" id="rew" aria-label="Перемотка к началу" title="Перемотка к началу">◄◄ ПЕРЕМОТКА</button>
 
@@ -684,7 +704,8 @@ const zapEl=document.getElementById('zap'),tvOverlay=document.getElementById('tv
       hudEl=document.getElementById('hud'),dotsEl=document.getElementById('ch-dots'),
       pauseBtn=document.getElementById('pauseBtn'),helpBtn=document.getElementById('helpBtn'),
       helpEl=document.getElementById('help'),helpClose=document.getElementById('helpClose'),
-      fsBtn=document.getElementById('fsBtn'),srEl=document.getElementById('sr');
+      fsBtn=document.getElementById('fsBtn'),srEl=document.getElementById('sr'),
+      autoPlayButton=document.getElementById('autoplay-toggle');
 const bootEl=document.getElementById('boot'),bootInner=document.getElementById('boot-inner'),
       bootTitle=document.getElementById('boot-title'),bootBar=document.getElementById('boot-bar'),
       bootPct=document.getElementById('boot-pct'),bootLog=document.getElementById('boot-log'),
@@ -1170,10 +1191,14 @@ function mobileShotMarkup(shot){
   if(shot.svg)return '<div class="mobile-art-frame">'+shot.svg+'</div>';
   return '';
 }
+function mobileProjectTitleMarkup(word){
+  const target=escapeMobileHtml(word);
+  return '<h1 class="mobile-project-title" data-mobile-type data-target="'+target+'" aria-label="'+target+'">'+target+'</h1>';
+}
 function mobileDetailsMarkup(item){
   const links=item.links.map(([label,url])=>'<a href="'+escapeMobileHtml(url)+'" target="_blank" rel="noopener noreferrer">'+escapeMobileHtml(label)+' ↗</a>').join('');
   const subs=item.subs?'<div class="mobile-subs"><h3>'+escapeMobileHtml(item.subs.title)+'</h3>'+item.subs.list.map(project=>'<a class="mobile-sub-link" href="'+escapeMobileHtml(project.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeMobileHtml(project.name)+' ↗</strong><span>'+escapeMobileHtml(project.desc)+'</span></a>').join('')+'</div>':'';
-  return '<div class="mobile-info"><p class="mobile-description is-clamped" data-mobile-description>'+escapeMobileHtml(item.lead)+'</p><button type="button" class="mobile-expand" data-mobile-expand aria-expanded="false" hidden>Раскрыть полностью</button><div class="mobile-links">'+links+'</div>'+subs+'</div>';
+  return '<div class="mobile-details-backdrop" data-mobile-close></div><section class="mobile-details-sheet" role="dialog" aria-modal="true" aria-hidden="true"><div class="mobile-sheet-handle"></div><div class="mobile-sheet-head"><h2>'+escapeMobileHtml(item.word)+'</h2><button type="button" class="mobile-details-close" aria-label="Закрыть подробности" data-mobile-close>×</button></div><p class="mobile-description">'+escapeMobileHtml(item.lead)+'</p><div class="mobile-links">'+links+'</div>'+subs+'</section>';
 }
 function stopMobileFinalAnimation(){
   mobileFinalGeneration++;
@@ -1182,6 +1207,38 @@ function stopMobileFinalAnimation(){
   mobileFeedRoot.querySelectorAll('.mobile-final-word span').forEach(letter=>{
     letter.textContent=letter.dataset.target;letter.classList.remove('is-scrambling');letter.classList.add('is-locked');
   });
+}
+function stopMobileProjectTyping(){
+  if(mobileTypeTimer!==null){clearInterval(mobileTypeTimer);mobileTypeTimer=null;}
+  mobileTypeGeneration++;
+  if(mobileTypingHeading){
+    mobileTypingHeading.textContent=mobileTypingHeading.dataset.target;
+    mobileTypingHeading.classList.remove('is-scrambling');
+  }
+  mobileTypingHeading=null;
+}
+function animateMobileProjectTitle(screen){
+  stopMobileProjectTyping();
+  const heading=screen.querySelector('[data-mobile-type]');
+  if(!heading)return;
+  mobileTypingHeading=heading;
+  const target=heading.dataset.target||heading.textContent;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){heading.textContent=target;mobileTypingHeading=null;return;}
+  const glyphs=Array.from(target);
+  let settled=0;
+  const generation=++mobileTypeGeneration;
+  heading.classList.add('is-scrambling');
+  heading.textContent=glyphs.map(character=>character===' '?' ':randomGlyph()).join('');
+  mobileTypeTimer=setInterval(()=>{
+    if(generation!==mobileTypeGeneration){clearInterval(mobileTypeTimer);mobileTypeTimer=null;return;}
+    settled=Math.min(glyphs.length,settled+1);
+    heading.textContent=glyphs.map((character,index)=>index<settled?character:(character===' '?' ':randomGlyph())).join('');
+    if(settled>=glyphs.length){
+      clearInterval(mobileTypeTimer);mobileTypeTimer=null;
+      heading.textContent=target;heading.classList.remove('is-scrambling');
+      mobileTypingHeading=null;
+    }
+  },36);
 }
 function animateMobileFinalTitle(){
   stopMobileFinalAnimation();
@@ -1207,86 +1264,86 @@ function animateMobileFinalTitle(){
     mobileFinalTimers.push(reveal);
   });
 }
-function updateMobileFeedActive(){
-  if(!mobileFeedIsActive||!mobileScreens.length)return;
-  const rootBounds=mobileFeedRoot.getBoundingClientRect();
-  const focusY=rootBounds.top+mobileFeedRoot.clientHeight*.46;
-  let activeIndex=0,bestDistance=Infinity;
-  mobileScreens.forEach((screen,index)=>{
-    const bounds=screen.getBoundingClientRect();
-    if(bounds.top<=focusY&&bounds.bottom>focusY){activeIndex=index;bestDistance=0;return;}
-    const distance=Math.min(Math.abs(bounds.top-focusY),Math.abs(bounds.bottom-focusY));
-    if(distance<bestDistance){bestDistance=distance;activeIndex=index;}
-  });
-  if(activeIndex===mobileCurrentIndex)return;
-  const previous=mobileScreens[mobileCurrentIndex];
-  previous?.classList.remove('is-entering');
-  mobileCurrentIndex=activeIndex;
-  const active=mobileScreens[activeIndex];
-  active.classList.remove('is-entering');void active.offsetWidth;active.classList.add('is-entering');
-  if(activeIndex>=ITEMS.length)animateMobileFinalTitle();
-  else stopMobileFinalAnimation();
-}
-function refreshMobileExpandButtons(){
-  mobileScreens.forEach(screen=>{
-    const description=screen.querySelector('[data-mobile-description]');
-    const button=screen.querySelector('[data-mobile-expand]');
-    if(!description||!button)return;
-    button.hidden=!description.classList.contains('is-expanded')&&description.scrollHeight<=description.clientHeight+2;
-  });
-}
 function buildMobileFeed(){
-  const projectScreens=ITEMS.map((item,index)=>'<article class="mobile-screen" data-mobile-index="'+index+'" aria-label="Проект '+escapeMobileHtml(item.word)+'"><div class="mobile-topline"><span class="mobile-brand"><i></i>ONEDOPEA</span><span class="mobile-project-count">'+pad2(index+1)+' / '+pad2(ITEMS.length)+'</span></div><div class="mobile-hero"><div class="mobile-project-mark" aria-hidden="true">'+(ICONS[item.icon]||'')+'</div><div class="mobile-art" aria-hidden="true">'+mobileShotMarkup(item.shot)+'</div><h1>'+escapeMobileHtml(item.word)+'</h1><span class="mobile-tagline">PROJECT // '+pad2(index+1)+'</span></div>'+mobileDetailsMarkup(item)+'</article>').join('');
+  const projectScreens=ITEMS.map((item,index)=>'<article class="mobile-screen" data-mobile-index="'+index+'" aria-label="Проект '+escapeMobileHtml(item.word)+'"><div class="mobile-topline"><span class="mobile-brand"><i></i>ONEDOPEA</span><span class="mobile-project-count">'+pad2(index+1)+' / '+pad2(ITEMS.length)+'</span></div><div class="mobile-hero"><div class="mobile-project-mark" aria-hidden="true">'+(ICONS[item.icon]||'')+'</div><div class="mobile-art" aria-hidden="true">'+mobileShotMarkup(item.shot)+'</div>'+mobileProjectTitleMarkup(item.word)+'<span class="mobile-tagline">PROJECT // '+pad2(index+1)+'</span></div><button type="button" class="mobile-more">Подробнее</button>'+mobileDetailsMarkup(item)+'</article>').join('');
   const finalLinks=Array.from(oracleCta.querySelectorAll('a')).map(link=>'<a href="'+escapeMobileHtml(link.href)+'" target="_blank" rel="noopener noreferrer">'+escapeMobileHtml(link.textContent.trim())+' ↗</a>').join('');
   const finalTitle=SPECIAL.word.split('').map(letter=>'<span data-target="'+escapeMobileHtml(letter)+'" aria-hidden="true">'+randomGlyph()+'</span>').join('');
   const finalScreen='<article class="mobile-screen mobile-final" data-mobile-index="'+ITEMS.length+'" aria-label="Финальный экран ONEDOPEA"><div class="mobile-topline"><span class="mobile-brand"><i></i>ONEDOPEA</span><span class="mobile-project-count">END / '+pad2(ITEMS.length)+'</span></div><div class="mobile-hero"><h1 class="mobile-final-word" aria-label="ONEDOPEA">'+finalTitle+'</h1><span class="mobile-tagline">DIGITAL PRODUCTS · EXPERIMENTS · SOUND</span><div class="mobile-final-links">'+finalLinks+'</div></div><button type="button" class="mobile-return" data-mobile-first>К проектам</button></article>';
   mobileFeedRoot.innerHTML=projectScreens+finalScreen;
   mobileScreens=Array.from(mobileFeedRoot.querySelectorAll('.mobile-screen'));
+  if('IntersectionObserver' in window){
+    mobileIntersectionObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting||entry.intersectionRatio<.68)continue;
+        const screenIndex=Number(entry.target.dataset.mobileIndex);
+        if(screenIndex===mobileCurrentIndex&&!mobileAutoPlayPending)continue;
+        mobileCurrentIndex=screenIndex;mobileAutoPlayPending=false;
+        mobileAutoPlayRemaining=MOBILE_AUTOPLAY_MS;mobileAutoPlayLastTick=performance.now();
+        const activeScreen=mobileScreens[screenIndex];
+        activeScreen.classList.remove('is-glitching');void activeScreen.offsetWidth;activeScreen.classList.add('is-glitching');
+        setTimeout(()=>activeScreen.classList.remove('is-glitching'),760);
+        if(screenIndex>=ITEMS.length){
+          mobileAutoPlayEnabled=false;animateMobileFinalTitle();
+          stopMobileProjectTyping();
+        }else{
+          stopMobileFinalAnimation();animateMobileProjectTitle(activeScreen);
+        }
+      }
+    },{root:mobileFeedRoot,threshold:[.68,.85,1]});
+    mobileScreens.forEach(screen=>mobileIntersectionObserver.observe(screen));
+  }
   mobileFeedRoot.addEventListener('click',event=>{
     const target=event.target;
-    const expand=target.closest&&target.closest('[data-mobile-expand]');
-    if(expand){
-      const description=expand.previousElementSibling;
-      const isExpanded=description.classList.toggle('is-expanded');
-      description.classList.toggle('is-clamped',!isExpanded);
-      expand.setAttribute('aria-expanded',String(isExpanded));
-      expand.textContent=isExpanded?'Свернуть':'Раскрыть полностью';
-      return;
+    const more=target.closest&&target.closest('.mobile-more');
+    if(more){
+      const screen=more.closest('.mobile-screen');
+      mobileDetailsOpen=true;mobileFeedIsActive=true;
+      mobileAutoPlayLastTick=performance.now();document.body.classList.add('mobile-details-open');
+      screen.classList.add('is-details-open');
+      screen.querySelector('.mobile-details-sheet').setAttribute('aria-hidden','false');
+      screen.querySelector('.mobile-details-close').focus();return;
     }
+    const close=target.closest&&target.closest('[data-mobile-close]');
+    if(close){closeMobileDetails(close.closest('.mobile-screen'));return;}
     const first=target.closest&&target.closest('[data-mobile-first]');
     if(first){mobileFeedRoot.scrollTo({top:0,behavior:'smooth'});return;}
   });
-  mobileFeedRoot.addEventListener('scroll',()=>{
-    if(mobileScrollFrame)return;
-    mobileScrollFrame=requestAnimationFrame(()=>{
-      mobileScrollFrame=0;updateMobileFeedActive();
-    });
-  },{passive:true});
-  window.addEventListener('resize',()=>{
-    if(mobileFeedIsActive)requestAnimationFrame(()=>{refreshMobileExpandButtons();updateMobileFeedActive();});
-  },{passive:true});
+  mobileFeedRoot.addEventListener('touchstart',()=>{mobileScrollInteracting=true;},{passive:true});
+  mobileFeedRoot.addEventListener('touchend',()=>{mobileScrollInteracting=false;mobileAutoPlayLastTick=performance.now();},{passive:true});
+  mobileFeedRoot.addEventListener('touchcancel',()=>{mobileScrollInteracting=false;mobileAutoPlayLastTick=performance.now();},{passive:true});
   mobileFeedInitialized=true;
+}
+function closeMobileDetails(screen){
+  if(!screen)return;
+  screen.classList.remove('is-details-open');
+  const sheet=screen.querySelector('.mobile-details-sheet');
+  sheet.setAttribute('aria-hidden','true');
+  mobileDetailsOpen=false;document.body.classList.remove('mobile-details-open');
+  mobileAutoPlayLastTick=performance.now();
+  screen.querySelector('.mobile-more').focus();
 }
 function startMobileExperience(){
   if(!mobileFeedInitialized)buildMobileFeed();
-  mobileFeedRoot.hidden=false;mobileFeedIsActive=true;mobileCurrentIndex=-1;
+  mobileFeedRoot.hidden=false;mobileFeedIsActive=true;mobileDetailsOpen=false;
+  document.body.classList.remove('mobile-details-open');
   slideWrap.classList.add('hidden');oracleWrap.classList.add('hidden');
-  idx=-2;phase='mobile';rainActive=true;
-  requestAnimationFrame(()=>{
-    mobileFeedRoot.scrollTo({top:0,behavior:'auto'});
-    refreshMobileExpandButtons();updateMobileFeedActive();
-  });
+  idx=-2;phase='mobile';rainActive=true;mobileCurrentIndex=-1;
+  mobileAutoPlayRemaining=MOBILE_AUTOPLAY_MS;mobileAutoPlayLastTick=performance.now();mobileAutoPlayPending=false;
+  requestAnimationFrame(()=>mobileFeedRoot.scrollTo({top:0,behavior:'auto'}));
 }
 function syncResponsiveExperience(){
   if(mobileMediaQuery.matches){if(!mobileFeedIsActive)startMobileExperience();}
   else if(mobileFeedIsActive){
-    mobileFeedRoot.hidden=true;mobileFeedIsActive=false;stopMobileFinalAnimation();
-    idx=-2;phase='wait';powerOn(vNow);
+    mobileFeedRoot.hidden=true;mobileFeedIsActive=false;mobileDetailsOpen=false;
+    stopMobileProjectTyping();stopMobileFinalAnimation();
+    document.body.classList.remove('mobile-details-open');mobileAutoPlayEnabled=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    autoPlayButton.hidden=true;idx=-2;phase='wait';powerOn(vNow);
   }else if(phase==='wait'){powerOn(vNow);}
 }
 /* ══════════ ТАЙМИНГИ ══════════ */
 const BOOT_MS=3000,BOOT_OFF=620;
 const SLIDE_ENTER_MS=2400,SLIDE_HOLD_MS=6200,SLIDE_EXIT_MS=620;
+const MOBILE_AUTOPLAY_MS=8000;
 const H1_STEP=44,H1_SCRAMBLE_TIME=380;
 const LEAD_DELAY_MS=430,LEAD_CHAR_MS=15;
 const SHOT_SHOW_MS=800,CTA_SHOW_MS=1600,SUB_SHOW_MS=1950;
@@ -1312,8 +1369,11 @@ let bootLetters=[],bootStart=0,bootDone=false,bootPctShown=0,bootLogIdx=-1,bootA
 let bugClicks=0,glitchLevel=0,colorTimer=null,modeInt=null,modeEndAt=0;
 let rewStart=0,rewKind='none',rewContentT=0,rewStage2=false,rewSkipContent=false;
 let touchStartX=0,touchStartY=0,currentUrl='';
-let mobileScreens=[],mobileCurrentIndex=-1,mobileFeedInitialized=false,mobileFeedIsActive=false,mobileScrollFrame=0;
+let mobileScreens=[],mobileCurrentIndex=0,mobileAutoPlayEnabled=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let mobileAutoPlayRemaining=MOBILE_AUTOPLAY_MS,mobileAutoPlayLastTick=performance.now(),mobileAutoPlayPending=false;
+let mobileDetailsOpen=false,mobileFeedInitialized=false,mobileFeedIsActive=false,mobileScrollInteracting=false,mobileIntersectionObserver=null;
 let mobileFinalTimers=[],mobileFinalGeneration=0;
+let mobileTypeTimer=null,mobileTypeGeneration=0,mobileTypingHeading=null;
 const mobileMediaQuery=window.matchMedia('(max-width:640px)');
 const sessionStart=Date.now();
 
@@ -1327,6 +1387,30 @@ function announce(t){srEl.textContent=t;}
 
 function showToast(text,ms=1000){toastEl.textContent=text;toastEl.classList.add('show');
   if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),ms);}
+function updateMobileAutoplay(now){
+  const isMobile=mobileMediaQuery.matches;
+  const label=autoPlayButton.querySelector('.autoplay-label');
+  const isFinal=mobileCurrentIndex>=ITEMS.length;
+  autoPlayButton.hidden=!isMobile||!mobileFeedIsActive||isFinal||mobileDetailsOpen;
+  if(!isMobile||!mobileFeedIsActive||isFinal){mobileAutoPlayLastTick=now;return;}
+  const delta=Math.max(0,now-mobileAutoPlayLastTick);
+  mobileAutoPlayLastTick=now;
+  if(mobileAutoPlayEnabled&&!document.hidden&&!mobileDetailsOpen&&!mobileScrollInteracting){
+    mobileAutoPlayRemaining=Math.max(0,mobileAutoPlayRemaining-delta);
+  }
+  const progress=mobileAutoPlayEnabled?1-mobileAutoPlayRemaining/MOBILE_AUTOPLAY_MS:0;
+  autoPlayButton.style.setProperty('--autoplay-progress',String(progress));
+  autoPlayButton.setAttribute('aria-pressed',String(mobileAutoPlayEnabled));
+  autoPlayButton.setAttribute('aria-label',mobileAutoPlayEnabled?'Приостановить автопрокрутку':'Включить автопрокрутку');
+  label.textContent=mobileAutoPlayEnabled?'АВТО · '+String(Math.ceil(mobileAutoPlayRemaining/1000)).padStart(2,'0'):'АВТО ВЫКЛ';
+  if(mobileAutoPlayEnabled&&mobileAutoPlayRemaining<=0&&!mobileAutoPlayPending){
+    const nextIndex=Math.min(mobileCurrentIndex+1,ITEMS.length);
+    if(mobileScreens[nextIndex]){
+      mobileAutoPlayPending=true;
+      mobileFeedRoot.scrollTo({top:mobileScreens[nextIndex].offsetTop,behavior:'smooth'});
+    }
+  }
+}
 function showOsd(text){osdEl.textContent=text;osdEl.classList.remove('show');void osdEl.offsetWidth;
   osdEl.classList.add('show');if(osdTimer)clearTimeout(osdTimer);osdTimer=setTimeout(()=>osdEl.classList.remove('show'),1500);}
 
@@ -1697,7 +1781,12 @@ function typeLead(t){
   const showCount=Math.max(0,Math.floor((vNow-leadStartAt-LEAD_DELAY_MS)/LEAD_CHAR_MS));
   if(showCount>currentLeadIdx&&currentLeadIdx<leadSpans.length){
     for(let i=currentLeadIdx;i<Math.min(showCount,leadSpans.length);i++){
-      leadSpans[i].textContent=leadSpans[i].dataset.target;leadSpans[i].style.opacity='1';}
+      const span=leadSpans[i],target=span.dataset.target;
+      span.textContent=randomGlyph();span.style.opacity='1';span.classList.add('is-glitching');
+      setTimeout(()=>{
+        if(span.isConnected&&span.style.opacity==='1'){span.textContent=target;span.classList.remove('is-glitching');}
+      },68);
+    }
     currentLeadIdx=Math.min(showCount,leadSpans.length);
   }
   if(t>SHOT_SHOW_MS&&!shotShown&&shotWrap.style.display!=='none'){shotShown=true;shotWrap.classList.add('show');}
@@ -1824,8 +1913,15 @@ function updateTyping(now){
   if(typingState==='typing'){
     const el=now-typingStartTime,chars=Math.floor(el/70);
     if(chars>currentTypingIndex&&currentTypingIndex<typingSpans.length){
+      const previousTypingIndex=currentTypingIndex;
       currentTypingIndex=Math.min(chars,typingSpans.length);
-      for(let i=0;i<currentTypingIndex;i++){typingSpans[i].textContent=typingSpans[i].dataset.target;typingSpans[i].style.opacity='1';}
+      for(let i=previousTypingIndex;i<currentTypingIndex;i++){
+        const span=typingSpans[i],target=span.dataset.target;
+        span.textContent=randomGlyph();span.style.opacity='1';span.classList.add('is-glitching');
+        setTimeout(()=>{
+          if(span.dataset.hidden==='0'&&span.dataset.target===target){span.textContent=target;span.classList.remove('is-glitching');}
+        },82);
+      }
     }
     if(currentTypingIndex>=typingSpans.length){typingState='holding';typingStartTime=now;}
   }else if(typingState==='holding'){
@@ -1871,6 +1967,11 @@ function doPrev(){
 function navPulse(btn){btn.classList.remove('pulse');void btn.offsetWidth;btn.classList.add('pulse');}
 nextBtn.addEventListener('click',()=>{navPulse(nextBtn);doNext();});
 prevBtn.addEventListener('click',()=>{navPulse(prevBtn);doPrev();});
+autoPlayButton.addEventListener('click',()=>{
+  mobileAutoPlayEnabled=!mobileAutoPlayEnabled;
+  mobileAutoPlayRemaining=MOBILE_AUTOPLAY_MS;mobileAutoPlayLastTick=performance.now();
+  buzz(8);
+});
 [oracleTg,oracleEx,oracleGh,oracleSoundcloud].filter(Boolean).forEach(link=>{
   link.addEventListener('mouseenter',()=>{link.classList.remove('static');void link.offsetWidth;link.classList.add('static');buzz(6);});
   link.addEventListener('animationend',()=>link.classList.remove('static'));
@@ -1882,7 +1983,10 @@ document.addEventListener('keydown',e=>{
     if(e.key===' '||e.key==='Enter'){e.preventDefault();launchFromBoot();}
     return;
   }
-  if(e.key==='Escape'){if(helpEl.classList.contains('show'))toggleHelp(false);return;}
+  if(e.key==='Escape'){
+    if(mobileDetailsOpen)closeMobileDetails(mobileFeedRoot.querySelector('.mobile-screen.is-details-open'));
+    if(helpEl.classList.contains('show'))toggleHelp(false);return;
+  }
   if(e.key==='h'||e.key==='H'||e.key==='р'||e.key==='Р'){e.preventDefault();toggleHelp();return;}
   if(helpEl.classList.contains('show'))return;
   if(mobileMediaQuery.matches&&e.target===document.body&&['ArrowDown','PageDown',' '].includes(e.key)){
@@ -2130,6 +2234,7 @@ function loop(rawNow){
   vNow+=dt;
   const now=vNow;
   try{
+    updateMobileAutoplay(rawNow);
     parX+=(mouseNX*7-parX)*.04;parY+=(mouseNY*5-parY)*.04;
     dimFactor=(idx>=0&&idx<ITEMS.length&&(phase==='enter'||phase==='hold'))?.5:1;
 

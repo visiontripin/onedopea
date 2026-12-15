@@ -27,7 +27,10 @@ export default function PostWrapper({ post, children, active = true }) {
   const [shareFeedback, setShareFeedback] = useState(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [captionExpanded, setCaptionExpanded] = useState(false);
+  const [captionOverflow, setCaptionOverflow] = useState(false);
   const articleRef = useRef(null);
+  const captionRef = useRef(null);
   const moreRef = useRef(null);
   const feedbackTimerRef = useRef(null);
 
@@ -38,6 +41,23 @@ export default function PostWrapper({ post, children, active = true }) {
     observer.observe(article);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const captionElement = captionRef.current;
+    if (!captionElement || captionExpanded) return undefined;
+    const measureOverflow = () => {
+      const isMobileFeed = window.matchMedia('(max-width: 700px)').matches;
+      setCaptionOverflow(isMobileFeed && captionElement.scrollHeight > captionElement.clientHeight + 2);
+    };
+    measureOverflow();
+    const observer = new ResizeObserver(measureOverflow);
+    observer.observe(captionElement);
+    window.addEventListener('resize', measureOverflow, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measureOverflow);
+    };
+  }, [captionExpanded, post.caption]);
 
   useEffect(() => {
     if (!moreOpen) return undefined;
@@ -144,7 +164,8 @@ export default function PostWrapper({ post, children, active = true }) {
         <button className={saved ? 'social-action save-action active' : 'social-action save-action'} onClick={() => setSaved(!saved)} aria-label={saved ? 'Убрать из сохранённого' : 'Сохранить'}><Icon name="save" /></button>
       </div>
       <div className="post-copy">
-        <div className="post-caption" data-frag="lines"><strong>{post.author}</strong> {post.caption}</div>
+        <div ref={captionRef} className={`post-caption${captionExpanded ? '' : ' is-clamped'}`} data-frag="lines"><strong>{post.author}</strong> {post.caption}</div>
+        {(captionOverflow || captionExpanded) && <button className="caption-expand" type="button" aria-expanded={captionExpanded} onClick={() => setCaptionExpanded((expanded) => !expanded)}>{captionExpanded ? 'Свернуть' : 'Раскрыть полностью'}</button>}
         {post.tags?.length > 0 && <div className="post-tags">{post.tags.map((tag) => <a key={tag} href={`#tag-${tag}`}>#{tag}</a>)}</div>}
         {(post.links || (post.href ? [{ label: post.action, url: post.href }] : [])).length > 0 && <div className="post-outlinks">{(post.links || [{ label: post.action, url: post.href }]).map((link) => <a className="post-outlink" data-frag="chip" href={resolveHref(link.url)} key={link.url} target="_blank" rel="noreferrer">{link.label} <span>↗</span></a>)}</div>}
         {commentsAdded.map((text, index) => <p className="local-comment" key={`${post.id}-comment-${index}`}><strong>Вы</strong> {text}</p>)}

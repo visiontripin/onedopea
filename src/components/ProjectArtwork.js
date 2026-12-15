@@ -18,12 +18,6 @@ export default function ProjectArtwork({ post }) {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!visible || artworks.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setInterval(() => setIndex((current) => (current + 1) % artworks.length), 4800);
-    return () => window.clearInterval(timer);
-  }, [visible, artworks.length]);
-
   if (!artworks.length) return <div className="project-media"><span className="project-media-orb">O.</span></div>;
   const active = artworks[index];
 

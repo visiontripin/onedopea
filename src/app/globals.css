@@ -447,6 +447,14 @@ html[data-experience-theme] #webgl-container,html[data-experience-theme] #choose
   #page-dope .audio-track-meta strong{font-size:13px}
   #page-dope .audio-track-meta small{font-size:10px}
   #page-dope .audio-track-ext{font-size:10px}
+  #page-dope .project-artwork,#page-dope .project-art-stage{min-height:220px}
+  #page-dope .project-artwork{height:220px}
+  #page-dope .project-art-slide{padding:16px 16px 38px}
+  #page-dope .project-art-img.screen{max-height:180px;max-width:min(55%,150px)}
+  #page-dope .project-art-img.dashboard{max-height:170px}
+  #page-dope .project-art-img.logo{max-height:155px}
+  #page-dope .post-caption.is-clamped{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+  #page-dope .caption-expand{display:inline-flex;align-items:center;margin:5px 0 0;padding:0;border:0;background:none;color:#7186c6;font-size:10px;font-weight:750;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 }
 .ascii-return-transition{position:fixed;inset:0;z-index:150;width:100vw;height:100vh;pointer-events:none;contain:strict}
 
