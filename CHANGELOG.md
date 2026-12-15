@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-12
+- Animated full-screen mobile cards in from the swipe direction and added a temporary animated hint explaining vertical swipe navigation.
 - On mobile, render one edge-to-edge, full-viewport feed card at a time and advance exactly one post per vertical swipe; scale media to the live viewport with safe-area support, while preserving artwork autoplay and hash links.
 - Added TikTok-style vertical swipe navigation between feed cards; touch scrolling is intercepted after the swipe threshold so one gesture advances exactly one post, while visible-post artwork playback remains unchanged.
 - Restored TikTok-style artwork playback in the feed: the active, visible project cycles its images with a timed progress bar; offscreen projects pause, while the feed itself does not auto-scroll.

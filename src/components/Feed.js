@@ -22,6 +22,8 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
   const [count, setCount] = useState(4);
   const [activePostIndex, setActivePostIndex] = useState(0);
   const [mobileCardMode, setMobileCardMode] = useState(false);
+  const [swipeHintVisible, setSwipeHintVisible] = useState(false);
+  const [swipeDirection, setSwipeDirection] = useState(null);
   const [pendingSwipeIndex, setPendingSwipeIndex] = useState(null);
   const sentinel = useRef(null);
   const feedRef = useRef(null);
@@ -37,6 +39,16 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
     mediaQuery.addEventListener?.('change', updateMode);
     return () => mediaQuery.removeEventListener?.('change', updateMode);
   }, []);
+
+  useEffect(() => {
+    if (!mobileCardMode) {
+      setSwipeHintVisible(false);
+      return undefined;
+    }
+    setSwipeHintVisible(true);
+    const timer = window.setTimeout(() => setSwipeHintVisible(false), 6500);
+    return () => window.clearTimeout(timer);
+  }, [mobileCardMode]);
 
   useEffect(() => {
     if (mobileCardMode || !sentinel.current || count >= posts.length) return;
@@ -125,6 +137,8 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
       const targetIndex = currentIndex + (dy < 0 ? 1 : -1);
       if (mobileCardMode) {
         if (targetIndex < 0 || targetIndex >= posts.length) return;
+        setSwipeDirection(dy < 0 ? 'next' : 'previous');
+        setSwipeHintVisible(false);
         setActivePostIndex(targetIndex);
         setCount((current) => Math.max(current, targetIndex + 1));
         return;
@@ -217,7 +231,13 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
           ? posts.slice(activePostIndex, activePostIndex + 1).map((post, index) => ({ post, index: activePostIndex }))
           : posts.slice(0, count).map((post, index) => ({ post, index })))
           .map(({ post, index }) => (
-            <PostWrapper post={post} feedIndex={index} key={post.id} active={active}>
+            <PostWrapper
+              post={post}
+              feedIndex={index}
+              key={post.id}
+              active={active}
+              swipeDirection={mobileCardMode ? swipeDirection : null}
+            >
               <PostMedia post={post} />
             </PostWrapper>
           ))}
@@ -229,6 +249,14 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
           )}
         </div>}
       </section>
+      <div
+        className={`feed-swipe-hint${swipeHintVisible && mobileCardMode ? ' is-visible' : ''}`}
+        role="status"
+        aria-hidden={!swipeHintVisible || !mobileCardMode}
+      >
+        <span className="feed-swipe-hint-arrows" aria-hidden="true"><i>↑</i><i>↓</i></span>
+        <span><strong>Проведите вверх или вниз</strong><small>чтобы листать карточки</small></span>
+      </div>
       <footer className="feed-footer">
         <span>ONEDOPEA</span>
         <a href={`${basePath}/EX/index.html`}>EX ↗</a>
