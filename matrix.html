@@ -510,11 +510,11 @@ body.paused #slide-panel{filter:saturate(.72)}
   .mobile-sub-link{display:block;padding:13px;border:1px solid rgba(125,251,164,.17);border-radius:14px;background:rgba(125,251,164,.035);color:#dcffe5;text-decoration:none}
   .mobile-sub-link strong{display:block;margin-bottom:5px;font-size:11px;letter-spacing:.08em}
   .mobile-sub-link span{display:block;color:rgba(220,255,232,.58);font-size:10px;line-height:1.55}
-  .mobile-final .mobile-hero{gap:18px}
-  .mobile-final .mobile-art-frame{width:min(62vw,250px);height:min(31vh,250px)}
-  .mobile-final .mobile-art-frame::after{border-radius:50%;inset:4%;background:radial-gradient(circle,rgba(0,255,85,.12),rgba(1,5,3,.82) 68%)}
-  .mobile-final .mobile-art-frame svg{width:100%;height:100%;max-height:100%}
-  .mobile-final h1{font-size:clamp(36px,12vw,60px);letter-spacing:.12em;animation:mobileFinalPulse 2.8s ease-in-out infinite}
+  .mobile-final .mobile-hero{gap:24px}
+  .mobile-final-word{display:flex;justify-content:center;gap:.015em;font-size:clamp(36px,12vw,60px);letter-spacing:.1em;animation:mobileFinalPulse 2.8s ease-in-out infinite}
+  .mobile-final-word span{display:inline-block;min-width:.62em;opacity:.08;transform:translateY(9px) scale(.88);transition:opacity .2s ease,transform .3s cubic-bezier(.2,.9,.2,1),color .2s,text-shadow .2s}
+  .mobile-final-word span.is-scrambling{opacity:.82;color:#7dfba4;text-shadow:2px 0 #ff00ff,-2px 0 #00ffff,0 0 18px #4ade80;transform:translateY(-3px) skewX(-5deg)}
+  .mobile-final-word span.is-locked{opacity:1;color:#effff3;text-shadow:0 0 8px rgba(255,255,255,.85),0 0 26px rgba(74,222,128,.82);transform:none}
   .mobile-final-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:360px}
   .mobile-final-links a{padding:10px 13px;border:1px solid rgba(125,251,164,.34);border-radius:999px;color:#b8ffca;font-size:9px;font-weight:700;letter-spacing:.1em;text-decoration:none}
   .mobile-return{bottom:calc(env(safe-area-inset-bottom) + 76px)}
@@ -553,7 +553,7 @@ body.paused #slide-panel{filter:saturate(.72)}
 }
 @media (prefers-reduced-motion:reduce){
   .crt-flicker,body.glitch-mode,#boot.off #boot-inner,#boot-run.ready,.shot svg .node,.shot svg .pin,.shot svg .blink,
-  .mobile-art-frame,.mobile-project-mark,.mobile-final h1,.mobile-art-frame svg .node,.mobile-art-frame svg .node2,.mobile-art-frame svg .node3,
+  .mobile-art-frame,.mobile-project-mark,.mobile-final-word,.mobile-art-frame svg .node,.mobile-art-frame svg .node2,.mobile-art-frame svg .node3,
   .mobile-art-frame svg .pin,.mobile-art-frame svg .pin2,.mobile-art-frame svg .pin3,.mobile-art-frame svg .pin4,
   .cyber-logo-oracle *,.cyber-logo-oracle .glow-group,.cyber-logo-boat *,
   .cyber-logo-boat .boat-body,.cyber-logo-boat .wave-1,.cyber-logo-boat .wave-2{animation:none!important}
@@ -603,16 +603,14 @@ body.paused #slide-panel{filter:saturate(.72)}
   </div>
 </div>
 
-<!-- ═══ ФИНАЛ: ONEDOPEA (без матрицы, с кнопкой Telegram) ═══ -->
+<!-- ═══ ФИНАЛ: ONEDOPEA — глиф-анимация, Telegram и SoundCloud ═══ -->
 <div id="oracle-wrap" class="hidden">
   <div id="oracle" class="inactive" role="heading" aria-level="1"></div>
   <div id="oracle-cta">
     <a class="mlink" id="oracle-tg" href="https://t.me/onedopea" target="_blank" rel="noopener noreferrer"
        aria-label="ONEDOPEA — открыть Telegram">Telegram</a>
-    <a class="mlink mlink--alt" id="oracle-ex" href="EX/index.html" target="_blank" rel="noopener noreferrer"
-       aria-label="ONEDOPEA — документальный эксперимент EX">EX</a>
-    <a class="mlink mlink--alt" id="oracle-gh" href="https://github.com/visiontripin" target="_blank" rel="noopener noreferrer"
-       aria-label="ONEDOPEA — открыть GitHub">GitHub</a>
+    <a class="mlink mlink--alt" id="oracle-soundcloud" href="https://soundcloud.com/onedopea" target="_blank" rel="noopener noreferrer"
+       aria-label="ONEDOPEA — открыть SoundCloud">SoundCloud</a>
   </div>
 </div>
 
@@ -1189,10 +1187,43 @@ function mobileDetailsMarkup(item){
   const subs=item.subs?'<div class="mobile-subs"><h3>'+escapeMobileHtml(item.subs.title)+'</h3>'+item.subs.list.map(project=>'<a class="mobile-sub-link" href="'+escapeMobileHtml(project.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeMobileHtml(project.name)+' ↗</strong><span>'+escapeMobileHtml(project.desc)+'</span></a>').join('')+'</div>':'';
   return '<div class="mobile-details-backdrop" data-mobile-close></div><section class="mobile-details-sheet" role="dialog" aria-modal="true" aria-hidden="true"><div class="mobile-sheet-handle"></div><div class="mobile-sheet-head"><h2>'+escapeMobileHtml(item.word)+'</h2><button type="button" class="mobile-details-close" aria-label="Закрыть подробности" data-mobile-close>×</button></div><p class="mobile-description">'+escapeMobileHtml(item.lead)+'</p><div class="mobile-links">'+links+'</div>'+subs+'</section>';
 }
+function stopMobileFinalAnimation(){
+  mobileFinalGeneration++;
+  mobileFinalTimers.forEach(timer=>{clearTimeout(timer);clearInterval(timer);});
+  mobileFinalTimers=[];
+  mobileFeedRoot.querySelectorAll('.mobile-final-word span').forEach(letter=>{
+    letter.textContent=letter.dataset.target;letter.classList.remove('is-scrambling');letter.classList.add('is-locked');
+  });
+}
+function animateMobileFinalTitle(){
+  stopMobileFinalAnimation();
+  const generation=mobileFinalGeneration;
+  const letters=mobileFeedRoot.querySelectorAll('.mobile-final-word span');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    letters.forEach(letter=>{letter.textContent=letter.dataset.target;letter.classList.add('is-locked');});
+    return;
+  }
+  letters.forEach((letter,index)=>{
+    letter.textContent=randomGlyph();letter.classList.remove('is-locked');
+    const reveal=setTimeout(()=>{
+      if(generation!==mobileFinalGeneration)return;
+      letter.classList.add('is-scrambling');
+      const scramble=setInterval(()=>{letter.textContent=randomGlyph();},48);
+      mobileFinalTimers.push(scramble);
+      const settle=setTimeout(()=>{
+        clearInterval(scramble);letter.textContent=letter.dataset.target;
+        letter.classList.remove('is-scrambling');letter.classList.add('is-locked');
+      },680);
+      mobileFinalTimers.push(settle);
+    },index*125);
+    mobileFinalTimers.push(reveal);
+  });
+}
 function buildMobileFeed(){
   const projectScreens=ITEMS.map((item,index)=>'<article class="mobile-screen" data-mobile-index="'+index+'" aria-label="Проект '+escapeMobileHtml(item.word)+'"><div class="mobile-topline"><span class="mobile-brand"><i></i>ONEDOPEA</span><span class="mobile-project-count">'+pad2(index+1)+' / '+pad2(ITEMS.length)+'</span></div><div class="mobile-hero"><div class="mobile-project-mark" aria-hidden="true">'+(ICONS[item.icon]||'')+'</div><div class="mobile-art" aria-hidden="true">'+mobileShotMarkup(item.shot)+'</div><h1>'+escapeMobileHtml(item.word)+'</h1><span class="mobile-tagline">PROJECT // '+pad2(index+1)+'</span></div><button type="button" class="mobile-more">Подробнее</button>'+mobileDetailsMarkup(item)+'</article>').join('');
   const finalLinks=Array.from(oracleCta.querySelectorAll('a')).map(link=>'<a href="'+escapeMobileHtml(link.href)+'" target="_blank" rel="noopener noreferrer">'+escapeMobileHtml(link.textContent.trim())+' ↗</a>').join('');
-  const finalScreen='<article class="mobile-screen mobile-final" data-mobile-index="'+ITEMS.length+'" aria-label="Финальный экран ONEDOPEA"><div class="mobile-topline"><span class="mobile-brand"><i></i>ONEDOPEA</span><span class="mobile-project-count">END / '+pad2(ITEMS.length)+'</span></div><div class="mobile-hero"><div class="mobile-art"><div class="mobile-art-frame">'+LOGOS.oracle.svg+'</div></div><h1>'+SPECIAL.word+'</h1><span class="mobile-tagline">DIGITAL PRODUCTS · EXPERIMENTS · SOUND</span><div class="mobile-final-links">'+finalLinks+'</div></div><button type="button" class="mobile-return" data-mobile-first>К проектам</button></article>';
+  const finalTitle=SPECIAL.word.split('').map(letter=>'<span data-target="'+escapeMobileHtml(letter)+'" aria-hidden="true">'+randomGlyph()+'</span>').join('');
+  const finalScreen='<article class="mobile-screen mobile-final" data-mobile-index="'+ITEMS.length+'" aria-label="Финальный экран ONEDOPEA"><div class="mobile-topline"><span class="mobile-brand"><i></i>ONEDOPEA</span><span class="mobile-project-count">END / '+pad2(ITEMS.length)+'</span></div><div class="mobile-hero"><h1 class="mobile-final-word" aria-label="ONEDOPEA">'+finalTitle+'</h1><span class="mobile-tagline">DIGITAL PRODUCTS · EXPERIMENTS · SOUND</span><div class="mobile-final-links">'+finalLinks+'</div></div><button type="button" class="mobile-return" data-mobile-first>К проектам</button></article>';
   mobileFeedRoot.innerHTML=projectScreens+finalScreen;
   mobileScreens=Array.from(mobileFeedRoot.querySelectorAll('.mobile-screen'));
   if('IntersectionObserver' in window){
@@ -1203,7 +1234,8 @@ function buildMobileFeed(){
         if(screenIndex===mobileCurrentIndex&&!mobileAutoPlayPending)continue;
         mobileCurrentIndex=screenIndex;mobileAutoPlayPending=false;
         mobileAutoPlayRemaining=MOBILE_AUTOPLAY_MS;mobileAutoPlayLastTick=performance.now();
-        if(screenIndex>=ITEMS.length)mobileAutoPlayEnabled=false;
+        if(screenIndex>=ITEMS.length){mobileAutoPlayEnabled=false;animateMobileFinalTitle();}
+        else stopMobileFinalAnimation();
       }
     },{root:mobileFeedRoot,threshold:[.68,.85,1]});
     mobileScreens.forEach(screen=>mobileIntersectionObserver.observe(screen));
@@ -1287,6 +1319,7 @@ let touchStartX=0,touchStartY=0,currentUrl='';
 let mobileScreens=[],mobileCurrentIndex=0,mobileAutoPlayEnabled=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let mobileAutoPlayRemaining=MOBILE_AUTOPLAY_MS,mobileAutoPlayLastTick=performance.now(),mobileAutoPlayPending=false;
 let mobileDetailsOpen=false,mobileFeedInitialized=false,mobileFeedIsActive=false,mobileScrollInteracting=false,mobileIntersectionObserver=null;
+let mobileFinalTimers=[],mobileFinalGeneration=0;
 const mobileMediaQuery=window.matchMedia('(max-width:640px)');
 const sessionStart=Date.now();
 
@@ -1783,7 +1816,7 @@ function updateTitle(now){
       oracleCta.classList.add('show');
       [oracleTg,oracleEx,oracleGh,oracleSoundcloud].filter(Boolean).forEach(link=>link.classList.add('glitch-in'));
       setTimeout(()=>[oracleTg,oracleEx,oracleGh,oracleSoundcloud].filter(Boolean).forEach(link=>link.classList.remove('glitch-in')),520);
-      announce('ONEDOPEA — Telegram, EX, GitHub');
+      announce('ONEDOPEA — Telegram, SoundCloud');
     }
     return;
   }

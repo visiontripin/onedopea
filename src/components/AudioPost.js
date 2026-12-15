@@ -66,25 +66,43 @@ function readArtworkAccent(url, onColor) {
   };
 }
 
-function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgressChange, accentColor = '#788fe2' }) {
+function createWaveformPeaks(count, seedSource) {
+  let seed = Array.from(seedSource || 'onedopea').reduce((value, character) => (Math.imul(value, 31) + character.charCodeAt(0)) | 0, 7) || 1;
+  const random = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return (seed >>> 0) / 4294967295;
+  };
+  const phase = random() * Math.PI * 2;
+  const peaks = Array.from({ length: count }, (_, index) => {
+    const position = index / Math.max(1, count - 1);
+    const broadShape = 0.46 + Math.abs(Math.sin(position * Math.PI * 3 + phase)) * 0.22
+      + Math.abs(Math.sin(position * Math.PI * 9 + phase * 0.7)) * 0.17;
+    return Math.max(0.24, Math.min(1, 0.18 + broadShape * (0.42 + random() * 0.58)));
+  });
+  return peaks.map((peak, index) => {
+    const left = peaks[Math.max(0, index - 1)];
+    const right = peaks[Math.min(peaks.length - 1, index + 1)];
+    return Math.max(0.22, Math.min(1, peak * 0.62 + left * 0.19 + right * 0.19));
+  });
+}
+
+function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgressChange, accentColor = '#788fe2', playing = false }) {
   const canvasRef = useRef(null);
   const drawRef = useRef(null);
+  const profileRef = useRef({ key: '', values: [] });
   const progressRef = useRef(progress);
   const accentRef = useRef(accentColor);
-  const [imageFailed, setImageFailed] = useState(false);
+  const playingRef = useRef(playing);
   progressRef.current = progress;
   accentRef.current = accentColor;
-
-  useEffect(() => setImageFailed(false), [waveformUrl]);
+  playingRef.current = playing;
 
   useEffect(() => {
-    if (waveformUrl && !imageFailed) {
-      drawRef.current = null;
-      return undefined;
-    }
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const audio = audioRef.current;
+    const audio = src ? audioRef.current : null;
     let audioContext;
     let analyser;
     let frequencyData;
@@ -106,7 +124,7 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgress
     }
 
     const context = canvas.getContext('2d');
-    const draw = () => {
+    const draw = (timestamp = performance.now()) => {
       const width = canvas.clientWidth || 600;
       const height = canvas.clientHeight || 62;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -118,16 +136,23 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgress
       }
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       context.clearRect(0, 0, width, height);
-      if (analyser) analyser.getByteFrequencyData(frequencyData);
-      const playbackProgress = audio?.duration ? audio.currentTime / audio.duration : progressRef.current;
       const count = Math.max(1, Math.floor(width / 4.2));
+      const profileKey = `${waveformUrl || src || 'onedopea'}:${count}`;
+      if (profileRef.current.key !== profileKey) {
+        profileRef.current = { key: profileKey, values: createWaveformPeaks(count, profileKey) };
+      }
+      const isPlaying = audio ? !audio.paused : playingRef.current;
+      if (analyser && isPlaying) analyser.getByteFrequencyData(frequencyData);
+      const playbackProgress = audio?.duration ? audio.currentTime / audio.duration : progressRef.current;
       const gap = 2;
       const barWidth = Math.max(1.4, (width - count * gap) / count);
       for (let i = 0; i < count; i++) {
-        const sample = analyser
+        const peak = profileRef.current.values[i] || 0.5;
+        const liveEnergy = analyser
           ? frequencyData[Math.floor((i / count) * frequencyData.length)] / 255
-          : 0.25 + Math.abs(Math.sin(i * 0.19) * Math.cos(i * 0.043)) * 0.52;
-        const barHeight = Math.max(4, (0.14 + sample * 0.82) * height);
+          : 0.5 + Math.sin(timestamp * 0.004 + i * 0.24) * 0.5;
+        const motion = isPlaying ? 0.78 + liveEnergy * 0.42 : 1;
+        const barHeight = Math.max(9, (0.12 + peak * 0.76) * motion * height);
         const x = i * (barWidth + gap);
         const y = (height - barHeight) / 2;
         context.fillStyle = i / count <= playbackProgress ? accentRef.current : '#d9dfef';
@@ -135,7 +160,7 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgress
         context.roundRect(x, y, barWidth, barHeight, barWidth);
         context.fill();
       }
-      if ((audio && !audio.paused) || (onSeek && !waveformUrl)) frame = requestAnimationFrame(draw);
+      if (isPlaying) frame = requestAnimationFrame(draw);
     };
     const redraw = () => {
       cancelAnimationFrame(frame);
@@ -163,11 +188,11 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgress
       audioContext?.close();
       drawRef.current = null;
     };
-  }, [audioRef, src, waveformUrl, imageFailed]);
+  }, [audioRef, src, waveformUrl]);
 
   useEffect(() => {
     drawRef.current?.();
-  }, [progress, accentColor]);
+  }, [progress, accentColor, playing]);
 
   function seek(event) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -181,35 +206,23 @@ function Waveform({ audioRef, src, waveformUrl, progress = 0, onSeek, onProgress
     if (audio?.duration) audio.currentTime = ratio * audio.duration;
   }
 
-  if (waveformUrl && !imageFailed) {
-    return (
-      <div
-        className="waveform-sc"
-        role="slider"
-        aria-label="SoundCloud waveform; click to seek"
-        aria-valuenow={Math.round(progress * 100)}
-        aria-valuemin="0"
-        aria-valuemax="100"
-        tabIndex={0}
-        onClick={seek}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-            onSeek?.(Math.max(0, Math.min(1, progress + (event.key === 'ArrowRight' ? 0.03 : -0.03))));
-          }
-        }}
-      >
-        <img src={waveformUrl} alt="" onError={() => setImageFailed(true)} />
-        <span className="waveform-sc-played" style={{ width: `${progress * 100}%` }} />
-        <i style={{ left: `${progress * 100}%` }} />
-      </div>
-    );
-  }
+  const interactive = Boolean(src || onSeek);
   return (
     <canvas
-      className={src || onSeek ? 'waveform interactive' : 'waveform'}
+      className={interactive ? 'waveform interactive' : 'waveform'}
       ref={canvasRef}
+      role={interactive ? 'slider' : undefined}
+      aria-label={interactive ? 'Аудиоволна: нажмите для перемотки' : 'Декоративная звуковая волна'}
+      aria-valuenow={interactive ? Math.round(progress * 100) : undefined}
+      aria-valuemin={interactive ? 0 : undefined}
+      aria-valuemax={interactive ? 100 : undefined}
+      tabIndex={interactive ? 0 : -1}
       onClick={seek}
-      aria-label={src || onSeek ? 'Аудиоспектр, нажмите для перемотки' : 'Декоративная звуковая волна'}
+      onKeyDown={(event) => {
+        if (interactive && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+          onSeek?.(Math.max(0, Math.min(1, progress + (event.key === 'ArrowRight' ? 0.03 : -0.03))));
+        }
+      }}
     />
   );
 }
@@ -540,6 +553,7 @@ export default function AudioPost({ post }) {
         onSeek={usesSoundCloud ? seekSoundCloud : undefined}
         onProgressChange={usesSoundCloud ? undefined : setLocalProgress}
         accentColor={coverAccent}
+        playing={playing}
       />
 
       {post.albumUrl && (
