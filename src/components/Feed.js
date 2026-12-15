@@ -20,7 +20,10 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 export default function Feed({ onChooseStyle, posts = demoPosts, active = true }) {
   const [count, setCount] = useState(4);
+  const [pendingSwipeIndex, setPendingSwipeIndex] = useState(null);
   const sentinel = useRef(null);
+  const feedRef = useRef(null);
+  const swipeStartRef = useRef(null);
   const projectsCount = posts.filter((post) => post.featuredProject).length || 7;
 
   useEffect(() => {
@@ -34,6 +37,92 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
     observer.observe(sentinel.current);
     return () => observer.disconnect();
   }, [count, posts.length]);
+
+  useEffect(() => {
+    const feed = feedRef.current;
+    const stage = feed?.closest('.page-stage');
+    if (!feed || !stage) return undefined;
+
+    function scrollToElement(element) {
+      const stageBounds = stage.getBoundingClientRect();
+      const elementBounds = element.getBoundingClientRect();
+      stage.scrollTo({
+        top: Math.max(0, stage.scrollTop + elementBounds.top - stageBounds.top - 12),
+        behavior: 'smooth',
+      });
+    }
+
+    function onTouchStart(event) {
+      if (event.touches.length !== 1) {
+        swipeStartRef.current = null;
+        return;
+      }
+      const target = event.target instanceof Element ? event.target : null;
+      const card = target?.closest('.post-card');
+      if (!card || target.closest('a,button,input,textarea,select,canvas,audio,[role="button"],[role="slider"],.post-more-menu')) {
+        swipeStartRef.current = null;
+        return;
+      }
+      const touch = event.touches[0];
+      swipeStartRef.current = { x: touch.clientX, y: touch.clientY, card };
+    }
+
+    function onTouchEnd(event) {
+      const start = swipeStartRef.current;
+      swipeStartRef.current = null;
+      if (!start || !event.changedTouches.length) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (Math.abs(dy) < 58 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+      if (event.cancelable) event.preventDefault();
+
+      const cards = Array.from(feed.querySelectorAll('.post-card'));
+      const currentIndex = cards.indexOf(start.card);
+      if (currentIndex < 0) return;
+      const targetIndex = currentIndex + (dy < 0 ? 1 : -1);
+      if (targetIndex < 0) {
+        stage.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (targetIndex < cards.length) {
+        scrollToElement(cards[targetIndex]);
+        return;
+      }
+      if (count < posts.length) {
+        setPendingSwipeIndex(targetIndex);
+        setCount((current) => Math.min(posts.length, Math.max(current, targetIndex + 1)));
+        return;
+      }
+      const footer = feed.querySelector('.feed-footer');
+      if (footer) scrollToElement(footer);
+    }
+
+    function onTouchCancel() {
+      swipeStartRef.current = null;
+    }
+
+    feed.addEventListener('touchstart', onTouchStart, { passive: true });
+    feed.addEventListener('touchend', onTouchEnd, { passive: false });
+    feed.addEventListener('touchcancel', onTouchCancel, { passive: true });
+    return () => {
+      feed.removeEventListener('touchstart', onTouchStart);
+      feed.removeEventListener('touchend', onTouchEnd);
+      feed.removeEventListener('touchcancel', onTouchCancel);
+    };
+  }, [count, posts.length]);
+
+  useEffect(() => {
+    if (pendingSwipeIndex === null) return;
+    const feed = feedRef.current;
+    const stage = feed?.closest('.page-stage');
+    const target = feed?.querySelectorAll('.post-card')[pendingSwipeIndex];
+    if (!feed || !stage || !target) return;
+    const stageBounds = stage.getBoundingClientRect();
+    const targetBounds = target.getBoundingClientRect();
+    stage.scrollTo({ top: Math.max(0, stage.scrollTop + targetBounds.top - stageBounds.top - 12), behavior: 'smooth' });
+    setPendingSwipeIndex(null);
+  }, [count, pendingSwipeIndex]);
 
   useEffect(() => {
     function revealHashTarget() {
@@ -64,7 +153,7 @@ export default function Feed({ onChooseStyle, posts = demoPosts, active = true }
   }, [posts]);
 
   return (
-    <main className="feed-page">
+    <main className="feed-page" ref={feedRef}>
       <BioHeader
         postsCount={posts.length}
         projectsCount={projectsCount}
