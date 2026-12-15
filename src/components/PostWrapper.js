@@ -17,7 +17,7 @@ function Icon({ name }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export default function PostWrapper({ post, children, active = true, feedIndex }) {
+export default function PostWrapper({ post, children, active = true, feedIndex, swipeDirection = null }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [reposted, setReposted] = useState(false);
@@ -120,7 +120,7 @@ export default function PostWrapper({ post, children, active = true, feedIndex }
 
   return (
     <article
-      className="post-card stage-item"
+      className={`post-card stage-item${swipeDirection ? ` feed-card-enter-${swipeDirection}` : ''}`}
       id={post.id}
       ref={articleRef}
       data-frag="panel"

@@ -546,3 +546,33 @@ html[data-experience-theme] #webgl-container,html[data-experience-theme] #choose
   #page-dope .post-caption.is-clamped{-webkit-line-clamp:2}
   #page-dope .social-row{padding-top:7px}
 }
+
+#page-dope .feed-swipe-hint{display:none}
+@keyframes feedCardSwipeNext{
+  from{opacity:.55;transform:translateY(72%) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes feedCardSwipePrevious{
+  from{opacity:.55;transform:translateY(-72%) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes feedSwipeHintArrow{
+  0%,100%{transform:translateY(-2px);opacity:.65}
+  50%{transform:translateY(3px);opacity:1}
+}
+@media(max-width:700px),(max-height:500px) and (pointer:coarse){
+  #page-dope .post-card.feed-card-enter-next{animation:feedCardSwipeNext 520ms cubic-bezier(.22,1,.36,1) both}
+  #page-dope .post-card.feed-card-enter-previous{animation:feedCardSwipePrevious 520ms cubic-bezier(.22,1,.36,1) both}
+  #page-dope .feed-swipe-hint{position:absolute;z-index:36;bottom:calc(20dvh + env(safe-area-inset-bottom));left:50%;display:flex;align-items:center;gap:11px;padding:11px 15px;border:1px solid rgba(255,255,255,.8);border-radius:16px;color:#45536d;background:rgba(255,255,255,.88);box-shadow:0 12px 32px rgba(43,58,91,.2);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .3s ease,transform .35s cubic-bezier(.22,1,.36,1),visibility .3s;visibility:hidden;white-space:nowrap}
+  #page-dope .feed-swipe-hint.is-visible{opacity:1;transform:translate(-50%,0);visibility:visible}
+  #page-dope .feed-swipe-hint>span:last-child{display:flex;flex-direction:column;gap:2px}
+  #page-dope .feed-swipe-hint strong{font-size:11px;font-weight:750}
+  #page-dope .feed-swipe-hint small{color:#7c879a;font-size:9px}
+  #page-dope .feed-swipe-hint-arrows{display:flex;flex-direction:column;align-items:center;justify-content:center;width:28px;height:30px;color:#738bd2;font-size:17px;font-weight:800;line-height:.75}
+  #page-dope .feed-swipe-hint-arrows i{font-style:normal;animation:feedSwipeHintArrow 1s ease-in-out infinite}
+  #page-dope .feed-swipe-hint-arrows i:last-child{animation-delay:.5s}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-dope .post-card.feed-card-enter-next,#page-dope .post-card.feed-card-enter-previous{animation-duration:.01ms}
+  #page-dope .feed-swipe-hint-arrows i{animation:none}
+}
